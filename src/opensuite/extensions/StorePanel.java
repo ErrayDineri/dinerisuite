@@ -81,6 +81,10 @@ public final class StorePanel extends JPanel {
         split.setDividerLocation(290);
         add(split, BorderLayout.CENTER);
         if (!shown.isEmpty()) list.setRowSelectionInterval(0, 0);
+        // An add-on may have been removed under Installed meanwhile.
+        addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0 && isShowing()) refresh();
+        });
     }
 
     private void filter(String q) {

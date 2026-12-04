@@ -18,6 +18,8 @@ import java.util.Objects;
  * status. The panel shows what the {@link ExtensionLoader} holds and owns
  * nothing of its own: loading an extension runs its declared entry point, on a
  * thread of the extension's own, and adds the tabs and menus it declares.
+ * Below them, the scan engine's add-ons installed from the Store
+ * ({@link EngineAddonsSection}).
  */
 public final class InstalledPanel extends JPanel {
 
@@ -175,7 +177,7 @@ public final class InstalledPanel extends JPanel {
         centre.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER), Ui.pad(big ? 11 : 10, 15, 17, 15)));
 
-        add(top(buildImpactStrip(), centre), BorderLayout.NORTH);
+        add(top(buildImpactStrip(), top(centre, new EngineAddonsSection())), BorderLayout.NORTH);
 
         // Details: whether the chosen extension is loaded, then what is known about it.
         loadedBox.setBorder(null);

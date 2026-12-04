@@ -124,6 +124,7 @@ public final class RunTests {
         new opensuite.core.SuiteContextRegistryTest().run();
         new opensuite.extensions.ExtensionLoaderTest().run();
         new opensuite.extensions.ScriptRuntimeTest().run();
+        new opensuite.extensions.EngineAddonsSectionTest().run();
 
         System.exit(Harness.report());
     }

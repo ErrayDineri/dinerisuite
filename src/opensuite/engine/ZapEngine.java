@@ -200,27 +200,76 @@ public final class ZapEngine {
     /** The add-ons installed from the store, by identifier. */
     public static java.util.Set<String> installedAddons() { return idsIn(addonStore()); }
 
+    /**
+     * An add-on installed from the store, as its own description gives it: the
+     * scan checks it brings, active and passive, and the add-ons it needs.
+     */
+    public record Addon(String id, String name, String version, String status, int activeChecks, int passiveChecks, List<String> needs) {}
+
+    /** The add-ons installed from the store, by name. */
+    public static List<Addon> installedAddonDetails() {
+        List<Addon> out = new ArrayList<>();
+        try { for (Path f : addonFiles(addonStore())) out.add(readAddon(f)); }
+        catch (IOException ignore) { /* none to report */ }
+        out.sort(java.util.Comparator.comparing(a -> a.name().toLowerCase(java.util.Locale.ROOT)));
+        return out;
+    }
+
     /** The scan checks an installed add-on brings, active and passive, as its own description lists them; null when it is not installed. */
     public static int[] addonChecks(String id) {
-        try {
-            for (Path f : addonFiles(addonStore())) {
-                if (!idOf(f).equals(id)) continue;
-                try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(f.toFile())) {
-                    java.util.zip.ZipEntry e = zip.getEntry("ZapAddOn.xml");
-                    if (e == null || e.getSize() > 1_000_000) return new int[2];
-                    String xml = new String(zip.getInputStream(e).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-                    return new int[] { count(xml, "<ascanrule>"), count(xml, "<pscanrule>") };
-                }
-            }
-        } catch (IOException ignore) { /* not readable: not known */ }
+        for (Addon a : installedAddonDetails()) if (a.id().equals(id)) return new int[] { a.activeChecks(), a.passiveChecks() };
         return null;
     }
 
-    private static int count(String text, String tag) {
-        int n = 0;
-        for (int i = text.indexOf(tag); i >= 0; i = text.indexOf(tag, i + 1)) n++;
-        return n;
+    /** What an add-on's description says; what its file name says, should the description not be readable. */
+    private static Addon readAddon(Path f) {
+        String id = idOf(f), file = f.getFileName().toString();
+        String[] named = file.substring(0, file.length() - ".zap".length()).split("-", 3);      // id-status-version
+        String name = id, status = named.length > 1 ? named[1] : "", version = named.length > 2 ? named[2] : "";
+        int active = 0, passive = 0;
+        List<String> needs = new ArrayList<>();
+        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(f.toFile())) {
+            java.util.zip.ZipEntry e = zip.getEntry("ZapAddOn.xml");
+            byte[] xml = null;
+            if (e != null) try (java.io.InputStream in = zip.getInputStream(e)) { xml = in.readNBytes(1_000_001); }
+            if (xml != null && xml.length <= 1_000_000) {
+                javax.xml.parsers.DocumentBuilderFactory dbf = javax.xml.parsers.DocumentBuilderFactory.newInstance();
+                dbf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+                dbf.setExpandEntityReferences(false);
+                org.w3c.dom.Element root = dbf.newDocumentBuilder().parse(new java.io.ByteArrayInputStream(xml)).getDocumentElement();
+                name = text(root, "name", name);
+                version = text(root, "version", version);
+                status = text(root, "status", status);
+                active = root.getElementsByTagName("ascanrule").getLength();
+                passive = root.getElementsByTagName("pscanrule").getLength();
+                for (org.w3c.dom.Element deps : children(root, "dependencies"))
+                    for (org.w3c.dom.Element addons : children(deps, "addons"))
+                        for (org.w3c.dom.Element addon : children(addons, "addon")) {
+                            String need = text(addon, "id", "");
+                            if (!need.isEmpty()) needs.add(need);
+                        }
+            }
+        } catch (Exception ignore) { /* not readable: what its file name says */ }
+        return new Addon(id, name, version, status, active, passive, List.copyOf(needs));
     }
+
+    private static List<org.w3c.dom.Element> children(org.w3c.dom.Element parent, String tag) {
+        List<org.w3c.dom.Element> out = new ArrayList<>();
+        for (org.w3c.dom.Node n = parent.getFirstChild(); n != null; n = n.getNextSibling())
+            if (n instanceof org.w3c.dom.Element el && el.getTagName().equals(tag)) out.add(el);
+        return out;
+    }
+
+    private static String text(org.w3c.dom.Element parent, String tag, String otherwise) {
+        List<org.w3c.dom.Element> found = children(parent, tag);
+        String t = found.isEmpty() ? "" : found.get(0).getTextContent().strip();
+        return t.isEmpty() ? otherwise : t;
+    }
+
+    /** The store's add-ons this engine was started with; none while it is not running. */
+    public java.util.Set<String> addonsInUse() { return running() ? addonsAtStart : java.util.Set.of(); }
+
+    private volatile java.util.Set<String> addonsAtStart = java.util.Set.of();
 
     /** Whether the engine scans use is running: it takes up new add-ons when it next starts. */
     public boolean running() { return pid() != -1; }
@@ -306,10 +355,12 @@ public final class ZapEngine {
         apiKey = Long.toHexString(new java.security.SecureRandom().nextLong());
         Path home = this.home = workFolder();
         // The add-ons the user installed. Without one that cannot be copied the engine still starts.
+        java.util.Set<String> given = new java.util.TreeSet<>();
         try {
             Path plugins = Files.createDirectories(home.resolve("plugin"));
-            for (Path f : addonFiles(addonStore())) Files.copy(f, plugins.resolve(f.getFileName()));
+            for (Path f : addonFiles(addonStore())) { Files.copy(f, plugins.resolve(f.getFileName())); given.add(idOf(f)); }
         } catch (IOException e) { Debug.error("could not give the engine its installed add-ons", e); }
+        addonsAtStart = java.util.Collections.unmodifiableSet(given);
 
         List<String> cmd = new ArrayList<>(List.of(
                 javaBin(), "-jar", jar, "-daemon",
