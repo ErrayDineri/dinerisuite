@@ -1,9 +1,19 @@
 package opensuite.ui;
 
+import opensuite.core.HttpMessage;
+import opensuite.core.HttpService;
+import opensuite.core.SuiteContext;
+import opensuite.extensions.ScriptLibraryPanel.Function;
+import opensuite.script.HttpRequestResponse;
+import opensuite.script.ScriptException;
+import opensuite.script.ScriptLibrary;
+import opensuite.script.Utilities;
+
 import javax.swing.*;
 import java.awt.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 
 /**
  * The "Custom actions" side panel of a message editor: scripts that act on
@@ -14,12 +24,34 @@ import java.nio.file.Path;
  */
 public final class CustomActionsPanel extends JPanel {
 
-    private static Path dir() { return Path.of(System.getProperty("user.home", "."), ".opensuite", "scripts", "custom-action"); }
+    /** The messages an action runs on, and where a changed request goes. */
+    public interface Target {
+        SuiteContext context();
+        HttpService service();
+        /** The request as it is now, or null when there is none. */
+        HttpMessage request();
+        /** The response shown, or null when there is none. */
+        HttpMessage response();
+        /** Show a changed request. */
+        void showRequest(byte[] raw);
+    }
+
+    private static final Duration LIMIT = Duration.ofSeconds(60);
+    private static final int OUTPUT_LIMIT = 100_000;
+
+    private static Path dir() { return ScriptLibrary.folder(Function.CUSTOM_ACTION); }
+
+    private final Target target;
+    private final JList<String> list;
+    private final JButton run, stop;
+    private final JTextArea output = new JTextArea();
+    private Thread running;
 
     private final CardLayout cards = new CardLayout();
     private final DefaultListModel<String> model = new DefaultListModel<>();
 
-    public CustomActionsPanel() {
+    public CustomActionsPanel(Target target) {
+        this.target = target;
         setLayout(cards);
         setOpaque(false);
 
@@ -56,15 +88,18 @@ public final class CustomActionsPanel extends JPanel {
         empty.add(col, new GridBagConstraints());
         add(empty, "empty");
 
-        JList<String> list = new JList<>(model);
+        list = new JList<>(model);
         list.setFont(Ui.PLAIN);
         list.setFixedCellHeight(26);
-        JButton run = Ui.primaryButton("Run", "run the selected action on this message");
-        run.addActionListener(e -> {
-            String n = list.getSelectedValue();
-            // Nothing runs a saved action yet, so it does not say that one ran.
-            if (n != null) Unbuilt.MSG_CUSTOMACTION.showDialog(this);
+        list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        list.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override public void mouseClicked(java.awt.event.MouseEvent e) { if (e.getClickCount() == 2) runSelected(); }
         });
+        run = Ui.primaryButton("Run", "run the selected action on this message");
+        run.addActionListener(e -> runSelected());
+        stop = Ui.button("Stop", "Stop the action that is running");
+        stop.setEnabled(false);
+        stop.addActionListener(e -> { if (running != null) running.interrupt(); });
         JButton edit = Ui.button("Edit");
         edit.addActionListener(e -> goToLibrary());
         JButton more = Ui.button("Load");
@@ -72,27 +107,97 @@ public final class CustomActionsPanel extends JPanel {
         JPanel full = new JPanel(new BorderLayout(0, 6));
         full.setOpaque(false);
         full.setBorder(Ui.pad(8, 8, 8, 8));
+        output.setFont(Ui.MONO);
+        output.setEditable(false);
+        output.setLineWrap(true);
+        output.setWrapStyleWord(true);
+        JScrollPane outputScroll = Ui.scroll(output);
+        outputScroll.setPreferredSize(new Dimension(10, 140));
+        JPanel south = new JPanel(new BorderLayout(0, 6));
+        south.setOpaque(false);
+        south.add(Ui.vbox(Ui.row(run, stop), Ui.row(edit, more)), BorderLayout.NORTH);
+        south.add(outputScroll, BorderLayout.CENTER);
         full.add(Ui.scroll(list), BorderLayout.CENTER);
-        full.add(Ui.row(run, edit, more), BorderLayout.SOUTH);
+        full.add(south, BorderLayout.SOUTH);
         add(full, "list");
+        // Scripts may have been added in the library since the panel was last open.
+        addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0 && isShowing()) reload();
+        });
         reload();
     }
 
     private void reload() {
+        String selected = list.getSelectedValue();
         model.clear();
-        if (Files.isDirectory(dir())) {
-            try (var ds = Files.newDirectoryStream(dir(), "*.java")) {
-                for (Path p : ds) model.addElement(p.getFileName().toString().replaceAll("\\.java$", ""));
-            } catch (java.io.IOException ignore) { }
-        }
+        for (ScriptLibrary.Saved s : ScriptLibrary.list(Function.CUSTOM_ACTION)) model.addElement(s.name());
+        if (selected != null) list.setSelectedValue(selected, true);
         cards.show(this, model.isEmpty() ? "empty" : "list");
+    }
+
+    // ---- running ----
+
+    private void runSelected() {
+        String name = list.getSelectedValue();
+        if (name == null || running != null) return;
+        ScriptLibrary.Saved saved = ScriptLibrary.list(Function.CUSTOM_ACTION).stream()
+                .filter(s -> s.name().equals(name)).findFirst().orElse(null);
+        if (saved == null) { reload(); return; }
+        HttpMessage request = target.request();
+        byte[] before = request == null ? null : request.raw().clone();
+        HttpRequestResponse message = new HttpRequestResponse(target.service(),
+                request == null ? null : request.copy(), target.response() == null ? null : target.response().copy());
+        Utilities utilities = new Utilities(target.context(), this::say);
+        output.setText("");
+        run.setEnabled(false);
+        stop.setEnabled(true);
+        running = new Thread(() -> {
+            String problem = null;
+            try {
+                ScriptLibrary.load(saved).run(message, utilities, LIMIT);
+            } catch (ScriptException e) {
+                problem = e.getMessage();
+            } catch (RuntimeException e) {
+                problem = e.toString();
+            }
+            String failed = problem;
+            SwingUtilities.invokeLater(() -> finished(name, message, before, failed));
+        }, "custom-action");
+        running.setDaemon(true);
+        running.start();
+    }
+
+    private void finished(String name, HttpRequestResponse message, byte[] before, String failed) {
+        running = null;
+        run.setEnabled(true);
+        stop.setEnabled(false);
+        if (failed != null) { append(failed); return; }
+        if (message.requestChanged()) {
+            HttpMessage now = target.request();
+            // What was typed while the action ran is not overwritten.
+            if (now == null || !java.util.Arrays.equals(now.raw(), before)) {
+                append("The request was edited while " + name + " ran, so the action's changes were not applied.");
+                return;
+            }
+            target.showRequest(message.request().raw());
+        }
+        append("Finished: " + name);
+    }
+
+    private void say(String line) { SwingUtilities.invokeLater(() -> append(line)); }
+
+    private void append(String line) {
+        output.append(line + "\n");
+        int over = output.getDocument().getLength() - OUTPUT_LIMIT;
+        if (over > 0) output.replaceRange("", 0, over);
+        output.setCaretPosition(output.getDocument().getLength());
     }
 
     private void addSamples() {
         try {
             Files.createDirectories(dir());
             write("Add a header", "// void action(HttpRequestResponse requestResponse, Utilities utilities)\n"
-                    + "requestResponse.request().withAddedHeader(\"X-Custom\", \"1\");\n");
+                    + "requestResponse.request().setHeader(\"X-Custom\", \"1\");\n");
             write("Copy response body", "// void action(HttpRequestResponse requestResponse, Utilities utilities)\n"
                     + "utilities.clipboard(requestResponse.response().body());\n");
             write("Log status code", "// void action(HttpRequestResponse requestResponse, Utilities utilities)\n"

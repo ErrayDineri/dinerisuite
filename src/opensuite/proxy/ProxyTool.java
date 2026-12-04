@@ -571,6 +571,8 @@ public class ProxyTool implements ToolModule {
             // the # header reverses it.
             sorter.setSortKeys(java.util.List.of(new RowSorter.SortKey(0, SortOrder.DESCENDING)));
 
+            opensuite.ui.TableLayoutMenu.customColumns(table, model.scripts(), ctx.settings(), "proxy");
+
             JPanel top = new JPanel(new BorderLayout());
             top.add(new OutOfScopeBanner(ctx), BorderLayout.NORTH);
             top.add(buildFilterBar(), BorderLayout.CENTER);

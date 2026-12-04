@@ -33,6 +33,8 @@ public final class FilterDialog extends JDialog {
     private final JCheckBox notes, highlighted, emptyFolders;
     private final JTextField term;
     private final JCheckBox regex, caseSensitive, negative;
+    private static final String NO_SCRIPT = "None";
+    private final JComboBox<String> scripts;
 
     /**
      * Further groups of tick boxes a table can add beside the usual ones, such
@@ -104,6 +106,13 @@ public final class FilterDialog extends JDialog {
         caseSensitive = Ui.check("Case sensitive", f.searchCaseSensitive);
         negative = Ui.check("Negative search", f.searchNegative);
 
+        java.util.List<String> names = new java.util.ArrayList<>(java.util.List.of(NO_SCRIPT));
+        for (var s : opensuite.script.ScriptLibrary.list(opensuite.extensions.ScriptLibraryPanel.Function.FILTER)) names.add(s.name());
+        if (f.script != null && !f.script.isEmpty() && !names.contains(f.script)) names.add(f.script);
+        scripts = Ui.combo(names.toArray(new String[0]));
+        scripts.setToolTipText("Filters from Extensions > Script library");
+        showScript(f);
+
         setContentPane(build());
         pack();
         setLocationRelativeTo(owner);
@@ -143,6 +152,9 @@ public final class FilterDialog extends JDialog {
             c.gridx = 3;
             grid.add(section(extra.get(1), two(groupBoxes.get(extra.get(1)).values().toArray(new JComponent[0]))), c);
         }
+
+        c.gridx = 0; c.gridy = 2;
+        grid.add(section("Filter by script", stack(scripts)), c);
 
         JButton showAll = Ui.button("Show all", "Show all items and clear all filters");
         JButton hideAll = Ui.button("Hide all", "Hide all content types");
@@ -187,8 +199,13 @@ public final class FilterDialog extends JDialog {
             b.setSelected(on);
     }
 
+    private void showScript(HistoryFilter o) {
+        scripts.setSelectedItem(o.script == null || o.script.isEmpty() ? NO_SCRIPT : o.script);
+    }
+
     /** Put a filter's values into the controls. */
     private void load(HistoryFilter o) {
+        showScript(o);
         inScope.setSelected(o.inScopeOnly); hasResp.setSelected(o.hideWithoutResponses);
         notFound.setSelected(o.hideNotFound); params.setSelected(o.parameterisedOnly);
         html.setSelected(o.showHtml); script.setSelected(o.showScript);
@@ -226,6 +243,8 @@ public final class FilterDialog extends JDialog {
         f.searchRegex = regex.isSelected();
         f.searchCaseSensitive = caseSensitive.isSelected();
         f.searchNegative = negative.isSelected();
+        Object chosen = scripts.getSelectedItem();
+        f.useScript(chosen == null || NO_SCRIPT.equals(chosen) ? "" : chosen.toString());
         for (var g : groupBoxes.entrySet())
             for (var b : g.getValue().entrySet()) groups.get(g.getKey()).put(b.getKey(), b.getValue().isSelected());
         if (onApply != null) onApply.run();

@@ -12,13 +12,5 @@ This file is generated from the registry in `src/opensuite/ui/Unbuilt.java`, whi
 |---|---|
 | Installed > Python and Ruby extensions | `OT-EXT-RUNTIMES` |
 | Store > Installing an add-on from inside the suite | `OT-EXT-STORE` |
-| Custom scan checks > Running saved checks during an audit | `OT-EXT-SCANCHECK` |
-| Script library > Running saved scripts from the tools | `OT-EXT-SCRIPTS` |
 
-## Message editor
-
-| Feature | Reference |
-|---|---|
-| Custom actions > Running an action on the shown message | `OT-MSG-CUSTOMACTION` |
-
-5 open items.
+2 open items.

@@ -49,9 +49,6 @@ public final class Unbuilt {
 
     public static final Unbuilt EXT_RUNTIMES = of("OT-EXT-RUNTIMES", "Extensions > Installed > Python and Ruby extensions");
     public static final Unbuilt EXT_STORE = of("OT-EXT-STORE", "Extensions > Store > Installing an add-on from inside the suite");
-    public static final Unbuilt EXT_SCANCHECK = of("OT-EXT-SCANCHECK", "Extensions > Custom scan checks > Running saved checks during an audit");
-    public static final Unbuilt EXT_SCRIPTS = of("OT-EXT-SCRIPTS", "Extensions > Script library > Running saved scripts from the tools");
-    public static final Unbuilt MSG_CUSTOMACTION = of("OT-MSG-CUSTOMACTION", "Message editor > Custom actions > Running an action on the shown message");
 
 
     public String code()     { return code; }

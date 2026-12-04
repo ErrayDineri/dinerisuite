@@ -21,6 +21,10 @@ public class HistoryModel extends AbstractTableModel {
     private final DateFormat fmt = new java.text.SimpleDateFormat("HH:mm:ss d MMM yyyy");
     private java.util.function.Predicate<LogEntry> filter = e -> true;
     private String toolFilter;
+    private final opensuite.script.ScriptColumns scripts = new opensuite.script.ScriptColumns();
+
+    /** The custom columns, after the model's own. */
+    public opensuite.script.ScriptColumns scripts() { return scripts; }
 
     public HistoryModel(String toolFilter) { this.toolFilter = toolFilter; }
 
@@ -68,10 +72,11 @@ public class HistoryModel extends AbstractTableModel {
     public synchronized void remove(LogEntry e) { all.remove(e); reapply(); }
 
     @Override public int getRowCount() { return shown.size(); }
-    @Override public int getColumnCount() { return COLS.length; }
-    @Override public String getColumnName(int c) { return COLS[c]; }
+    @Override public int getColumnCount() { return COLS.length + scripts.count(); }
+    @Override public String getColumnName(int c) { return c < COLS.length ? COLS[c] : scripts.name(c - COLS.length); }
 
     @Override public Class<?> getColumnClass(int c) {
+        if (c >= COLS.length) return Object.class;
         if (c == 4 || c == 5 || c == 12) return Boolean.class;
         if (c == 0) return Integer.class;
         if (c == 16) return Long.class;              // Duration, sorted numerically
@@ -80,6 +85,7 @@ public class HistoryModel extends AbstractTableModel {
 
     @Override public synchronized Object getValueAt(int row, int col) {
         LogEntry e = shown.get(row);
+        if (col >= COLS.length) return scripts.value(col - COLS.length, e);
         return switch (col) {
             case 0 -> e.number();
             case 1 -> e.service().url();

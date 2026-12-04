@@ -185,7 +185,22 @@ public class MessageEditor extends JPanel {
     private final JPanel flyout = new JPanel(new BorderLayout());
     private final JTextArea notesArea = new JTextArea();
     private VerticalTab inspectorBtn, notesBtn, actionsBtn;
-    private final CustomActionsPanel customActions = new CustomActionsPanel();
+    private java.util.function.Supplier<HttpService> actionService = () -> service;
+    private final CustomActionsPanel customActions = new CustomActionsPanel(new CustomActionsPanel.Target() {
+        @Override public SuiteContext context() { return ctx; }
+        @Override public HttpService service() { return actionService.get(); }
+        @Override public HttpMessage request() {
+            if (paired != null) return paired.message.length() == 0 ? null : paired.message;
+            return message.isRequest() ? message : relatedRequest;
+        }
+        @Override public HttpMessage response() {
+            return (flags & RESPONSE) != 0 && message.length() > 0 ? message : null;
+        }
+        @Override public void showRequest(byte[] raw) {
+            MessageEditor on = paired != null ? paired : MessageEditor.this;
+            if (on.editable) on.replaceBytes(raw);
+        }
+    });
 
     private final List<ActionProvider> providers = new ArrayList<>();
     private boolean updating;
@@ -401,6 +416,17 @@ public class MessageEditor extends JPanel {
     /** Custom actions are offered only where a message can be sent (Repeater). */
     public void setCustomActionsVisible(boolean visible) {
         if (actionsBtn != null) actionsBtn.setVisible(visible);
+    }
+
+    /** Where custom actions send: the target as it stands when one is run. */
+    public void setCustomActionsTarget(java.util.function.Supplier<HttpService> service) { actionService = service; }
+
+    /** Change the message as an edit does, with everything that follows from one. */
+    private void replaceBytes(byte[] raw) {
+        message.setRaw(raw.clone());
+        loadActiveFromMessage();
+        refreshViews();
+        if (changeListener != null) changeListener.run();
     }
 
     private JToggleButton wrapToggle;

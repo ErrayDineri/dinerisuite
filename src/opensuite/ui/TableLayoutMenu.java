@@ -1,8 +1,19 @@
 package opensuite.ui;
 
+import opensuite.core.Settings;
+import opensuite.extensions.ScriptLibraryPanel.Function;
+import opensuite.script.ScriptColumns;
+import opensuite.script.ScriptCompiler;
+import opensuite.script.ScriptException;
+import opensuite.script.ScriptLibrary;
+
 import javax.swing.*;
+import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableColumn;
 import javax.swing.table.TableColumnModel;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -51,11 +62,24 @@ public final class TableLayoutMenu {
         layout.add(restore);
         m.add(layout);
 
+        if (!(table.getClientProperty(CUSTOM) instanceof Columns c)) return m;
         JMenuItem custom = new JMenuItem("Add custom column");
         custom.setFont(Ui.PLAIN);
         custom.setIcon(Glyphs.plus(14, Theme.MUTED));
-        custom.addActionListener(e -> addCustomColumn(table));
+        custom.addActionListener(e -> addCustomColumn(table, c));
         m.add(custom);
+        if (c.scripts.count() > 0) {
+            JMenu remove = new JMenu("Remove custom column");
+            remove.setFont(Ui.PLAIN);
+            for (int i = 0; i < c.scripts.count(); i++) {
+                int at = i;
+                JMenuItem item = new JMenuItem(c.scripts.name(i));
+                item.setFont(Ui.PLAIN);
+                item.addActionListener(e -> { removeColumn(table, c, at); save(c); });
+                remove.add(item);
+            }
+            m.add(remove);
+        }
         return m;
     }
 
@@ -81,33 +105,126 @@ public final class TableLayoutMenu {
         Object o = t.getClientProperty(DEFAULT);
         if (!(o instanceof List<?> def)) return;
         TableColumnModel cm = t.getColumnModel();
+        List<TableColumn> shown = new ArrayList<>(java.util.Collections.list(cm.getColumns()));
         while (cm.getColumnCount() > 0) cm.removeColumn(cm.getColumn(0));
+        List<TableColumn> custom = new ArrayList<>(hidden(t));
+        custom.addAll(shown);
+        custom.removeIf(c -> def.contains(c) || !String.valueOf(c.getIdentifier()).startsWith(CUSTOM + ":"));
         for (TableColumn c : (List<TableColumn>) def) cm.addColumn(c);
+        for (TableColumn c : custom) cm.addColumn(c);   // added since the default was noted
         hidden(t).clear();
     }
 
-    /** A custom column: a name and a script; shown as a column whose cells say what it would compute. */
-    private static void addCustomColumn(JTable t) {
-        JTextField name = Ui.field("");
-        JTextArea script = new JTextArea("return requestResponse.response() == null ? \"\" : requestResponse.response().statusCode();", 6, 48);
-        script.setFont(Ui.MONO);
-        JPanel form = new JPanel(new java.awt.BorderLayout(0, 6));
-        form.add(Ui.form("Column name:", name), java.awt.BorderLayout.NORTH);
-        form.add(Ui.vbox(Ui.label("Script (Object column(HttpRequestResponse requestResponse, Utilities utilities)):"),
-                Ui.scroll(script)), java.awt.BorderLayout.CENTER);
-        int ok = JOptionPane.showConfirmDialog(t, form, "Add custom column", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (ok != JOptionPane.OK_OPTION || name.getText().isBlank()) return;
-        TableColumn col = new TableColumn(0);
-        col.setHeaderValue(name.getText().strip());
-        col.setIdentifier("custom:" + name.getText().strip());
-        col.setCellRenderer(new javax.swing.table.DefaultTableCellRenderer() {
-            @Override public java.awt.Component getTableCellRendererComponent(JTable tb, Object v, boolean sel, boolean f, int r, int c) {
-                super.getTableCellRendererComponent(tb, "", sel, f, r, c);
-                setForeground(Theme.MUTED);
-                setText("script");
-                return this;
-            }
+    // ---- custom columns ----
+
+    private record Columns(ScriptColumns scripts, Settings settings, String key, int own) {}
+
+    /**
+     * Let the table have custom columns, which its model shows after its own,
+     * and put back the ones chosen last time. A table without this offers none.
+     */
+    public static void customColumns(JTable t, ScriptColumns scripts, Settings settings, String id) {
+        Columns c = new Columns(scripts, settings, "table." + id + ".customColumns", t.getModel().getColumnCount());
+        t.putClientProperty(CUSTOM, c);
+        scripts.onFilled(() -> {
+            int rows = t.getModel().getRowCount();
+            if (rows > 0) ((AbstractTableModel) t.getModel()).fireTableRowsUpdated(0, rows - 1);
         });
+        // The columns are added one by one below; the table must not make them all again.
+        t.setAutoCreateColumnsFromModel(false);
+        for (String name : settings.get(c.key, "").split("\n")) if (!name.isBlank()) addColumn(t, c, name);
+    }
+
+    private static void addColumn(JTable t, Columns c, String name) {
+        c.scripts.add(name);
+        TableColumn col = new TableColumn(c.own + c.scripts.count() - 1, 120);
+        col.setHeaderValue(name);
+        col.setIdentifier(CUSTOM + ":" + name);
         t.getColumnModel().addColumn(col);
+        modelChanged(t, c);
+    }
+
+    private static void removeColumn(JTable t, Columns c, int at) {
+        List<TableColumn> all = new ArrayList<>(java.util.Collections.list(t.getColumnModel().getColumns()));
+        all.addAll(hidden(t));
+        for (TableColumn col : all) {
+            if (col.getModelIndex() == c.own + at) {
+                t.getColumnModel().removeColumn(col);
+                hidden(t).remove(col);
+                if (t.getClientProperty(DEFAULT) instanceof List<?> def) def.remove(col);
+            } else if (col.getModelIndex() > c.own + at) {
+                col.setModelIndex(col.getModelIndex() - 1);
+            }
+        }
+        c.scripts.remove(at);
+        modelChanged(t, c);
+    }
+
+    /** Tell the sorter of the new shape, keeping the order the rows are in. */
+    private static void modelChanged(JTable t, Columns c) {
+        RowSorter<? extends javax.swing.table.TableModel> sorter = t.getRowSorter();
+        List<? extends RowSorter.SortKey> keys = sorter == null ? List.of() : sorter.getSortKeys();
+        ((AbstractTableModel) t.getModel()).fireTableStructureChanged();
+        if (!(sorter instanceof DefaultRowSorter<?, ?> d)) return;
+        for (int i = 0; i < c.scripts.count(); i++) d.setComparator(c.own + i, ScriptColumns.ORDER);
+        d.setSortKeys(keys.stream().filter(k -> k.getColumn() < c.own).toList());
+    }
+
+    private static void save(Columns c) {
+        StringBuilder names = new StringBuilder();
+        for (int i = 0; i < c.scripts.count(); i++) names.append(c.scripts.name(i)).append('\n');
+        c.settings.set(c.key, names.toString());
+    }
+
+    /** A custom column is a script of the library: pick a saved one, or write one and save it there. */
+    private static void addCustomColumn(JTable t, Columns c) {
+        List<ScriptLibrary.Saved> saved = ScriptLibrary.list(Function.TABLE_COLUMN);
+        String[] choices = new String[saved.size() + 1];
+        choices[0] = "New script";
+        for (int i = 0; i < saved.size(); i++) choices[i + 1] = saved.get(i).name();
+        JComboBox<String> from = Ui.combo(choices);
+        JTextField name = Ui.field("");
+        String example = "return requestResponse.response() == null ? \"\" : requestResponse.response().statusCode();";
+        JTextArea script = new JTextArea(example, 8, 56);
+        script.setFont(Ui.MONO);
+        from.addActionListener(e -> {
+            int i = from.getSelectedIndex();
+            name.setText(i <= 0 ? "" : saved.get(i - 1).name());
+            name.setEnabled(i <= 0);
+            try { script.setText(i <= 0 ? example : Files.readString(saved.get(i - 1).file())); }
+            catch (IOException ex) { script.setText(""); }
+            script.setEditable(i <= 0);
+        });
+        JPanel form = new JPanel(new java.awt.BorderLayout(0, 6));
+        form.add(Ui.form("Script:", from, "Column name:", name), java.awt.BorderLayout.NORTH);
+        form.add(Ui.vbox(Ui.label(Function.TABLE_COLUMN.signature), Ui.scroll(script)), java.awt.BorderLayout.CENTER);
+        while (JOptionPane.showConfirmDialog(t, form, "Add custom column", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) == JOptionPane.OK_OPTION) {
+            String problem = null, n = name.getText().strip();
+            if (!n.matches("[A-Za-z0-9 _.-]+")) problem = "Give the column a name of letters, digits, spaces, dots, dashes and underscores.";
+            for (int i = 0; i < c.scripts.count(); i++) if (c.scripts.name(i).equals(n)) problem = "This table already has that column.";
+            if (problem == null) {
+                try {
+                    ScriptCompiler.compile(n, Function.TABLE_COLUMN, script.getText()).close();
+                    if (from.getSelectedIndex() <= 0) {
+                        Path file = ScriptLibrary.folder(Function.TABLE_COLUMN).resolve(n + ".java");
+                        if (Files.exists(file)) problem = "The library already has a custom column named " + n + ".";
+                        else {
+                            Files.createDirectories(file.getParent());
+                            Files.writeString(file, script.getText());
+                        }
+                    }
+                } catch (ScriptException e) {
+                    problem = e.getMessage();
+                } catch (IOException e) {
+                    problem = "Could not save the script: " + e.getMessage();
+                }
+            }
+            if (problem == null) {
+                addColumn(t, c, n);
+                save(c);
+                return;
+            }
+            JOptionPane.showMessageDialog(t, problem, "Add custom column", JOptionPane.WARNING_MESSAGE);
+        }
     }
 }

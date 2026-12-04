@@ -56,6 +56,19 @@ public class OrganizerTool implements ToolModule {
         filterGroups.put(BY_STATUS, statuses);
     }
 
+    /** Each item as the record filters and custom columns work on: the same one until the item's messages change. */
+    private final java.util.Map<OrganizerItem, opensuite.core.LogEntry> entries = new java.util.WeakHashMap<>();
+
+    private opensuite.core.LogEntry entryOf(OrganizerItem it) {
+        opensuite.core.LogEntry e = entries.get(it);
+        if (e == null || e.request() != it.request || e.response() != it.response) {
+            e = new opensuite.core.LogEntry(it.sourceTool, it.service, it.request);
+            if (it.response != null) e.setResponse(it.response);
+            entries.put(it, e);
+        }
+        return e;
+    }
+
     /** Whether an item passes the filter settings. */
     private boolean passes(OrganizerItem it) {
         for (var t : filterGroups.get(BY_TOOL).entrySet())
@@ -63,8 +76,7 @@ public class OrganizerTool implements ToolModule {
         Boolean status = filterGroups.get(BY_STATUS).get(it.statusLabel());
         if (status != null && !status) return false;
         if (it.service == null || it.request == null) return true;
-        opensuite.core.LogEntry e = new opensuite.core.LogEntry(it.sourceTool, it.service, it.request);
-        if (it.response != null) e.setResponse(it.response);
+        opensuite.core.LogEntry e = entryOf(it);
         e.setNotes(it.notes);
         filter.scope = ctx == null ? null : ctx.scope();
         return filter.test(e);
@@ -125,6 +137,7 @@ public class OrganizerTool implements ToolModule {
         // #, time, status, tool, method, host, path, query, param count, status code, length, notes
         Ui.distributeWidths(table, 40, 90, 90, 70, 60, 150, 200, 140, 50, 60, 60, 160);
         Ui.newestFirst(table, 0);
+        opensuite.ui.TableLayoutMenu.customColumns(table, model.scripts, ctx.settings(), "organizer");
         JComboBox<String> statusEditor = new JComboBox<>(OrganizerItem.STATUSES);
         statusEditor.setFont(Ui.PLAIN);
         table.getColumnModel().getColumn(2).setCellEditor(new DefaultCellEditor(statusEditor));
@@ -438,6 +451,7 @@ public class OrganizerTool implements ToolModule {
         private final String[] cols = {"#", "Time", "Status", "Tool", "Method", "Host", "Path",
                                        "Query", "Param count", "Status code", "Length", "Notes"};
         private List<OrganizerItem> rows = new ArrayList<>();
+        private final opensuite.script.ScriptColumns scripts = new opensuite.script.ScriptColumns();
         private final DateFormat fmt = new java.text.SimpleDateFormat("HH:mm:ss d MMM yyyy");
 
         Model() { refresh(); }
@@ -470,9 +484,9 @@ public class OrganizerTool implements ToolModule {
         }
 
         @Override public int getRowCount() { return rows.size(); }
-        @Override public int getColumnCount() { return cols.length; }
-        @Override public String getColumnName(int c) { return cols[c]; }
-        @Override public Class<?> getColumnClass(int c) { return (c == 0 || c == 8) ? Integer.class : String.class; }
+        @Override public int getColumnCount() { return cols.length + scripts.count(); }
+        @Override public String getColumnName(int c) { return c < cols.length ? cols[c] : scripts.name(c - cols.length); }
+        @Override public Class<?> getColumnClass(int c) { return c >= cols.length ? Object.class : (c == 0 || c == 8) ? Integer.class : String.class; }
         @Override public boolean isCellEditable(int r, int c) { return c == 2 || c == 11; }
         @Override public void setValueAt(Object v, int r, int c) {
             if (r < 0 || r >= rows.size()) return;
@@ -482,6 +496,7 @@ public class OrganizerTool implements ToolModule {
         }
         @Override public Object getValueAt(int r, int c) {
             OrganizerItem it = rows.get(r);
+            if (c >= cols.length) return it.service == null || it.request == null ? "" : scripts.value(c - cols.length, entryOf(it));
             return switch (c) {
                 case 0 -> r + 1;
                 case 1 -> fmt.format(new java.util.Date(it.time));

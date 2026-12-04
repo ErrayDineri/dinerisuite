@@ -203,6 +203,15 @@ public final class ZapScanner {
                 } catch (Exception ignore) { /* use the engine defaults */ }
             }
             Map<String, Issue.Severity> seen = new HashMap<>();
+            java.util.Set<String> wanted = new java.util.HashSet<>(), sites = new java.util.HashSet<>();
+            for (Item i : items) {
+                wanted.add(i.request().method() + " " + i.service().url() + i.request().requestTarget());
+                sites.add(i.service().url());
+            }
+            checks = new CustomChecks(ctx, task,
+                    e -> wanted.contains(e.request().method() + " " + e.service().url() + e.request().requestTarget()),
+                    (service, request) -> sites.contains(service.url()) ? null : service.url() + " is not a site of this audit.",
+                    active, active ? cfg.delayMs() : 0).start();
             int done = 0;
             task.setItemsTotal(100);
             for (Item item : items) {
@@ -273,9 +282,12 @@ public final class ZapScanner {
                 task.setItemsDone(Math.min(100, done * 100 / items.size()));
                 ctx.taskChanged(task);
             }
+            checks.finish();
+            recount(task);
             task.log(task.cancelled() ? "Audit stopped"
-                    : (active ? "Audit" : "Passive scan") + " finished: " + seen.size() + " finding(s)");
+                    : (active ? "Audit" : "Passive scan") + " finished: " + (seen.size() + checks.found()) + " finding(s)");
         } finally {
+            if (checks != null) checks.close();
             task.setState(ScanTask.State.FINISHED);
             ctx.taskChanged(task);
         }
@@ -363,6 +375,20 @@ public final class ZapScanner {
         // Everything the engine does in this job stays inside the suite scope.
         final String contextId = applyScope(seeds, crawlTask);
         ctx.taskChanged(crawlTask);
+
+        // The user's own checks see every page as it is crawled.
+        if (thenAudit) {
+            java.util.Set<String> seedSites = new java.util.HashSet<>(at);
+            java.util.function.BiPredicate<HttpService, HttpMessage> inside = (service, request) -> {
+                opensuite.core.SiteProgress.Site its = crawlTask.sites().get(service.url());
+                String url = service.url() + request.requestTarget();
+                return (its == null || !its.skipAsked()) && !crawlTask.refuses(url) && whySkipped(url) == null
+                        && (scanScope == null ? seedSites.contains(service.url()) : scanScope.isInScope(service, request.path()));
+            };
+            checks = new CustomChecks(ctx, crawlTask, e -> inside.test(e.service(), e.request()),
+                    (service, request) -> inside.test(service, request) ? null : service.url() + request.requestTarget() + " is outside this scan.",
+                    true, cfg.delayMs()).start();
+        }
 
         // Every site is in the task from the start, each with its own progress.
         final opensuite.core.SiteProgress sites = crawlTask.sites();
@@ -558,6 +584,11 @@ public final class ZapScanner {
                 if (!audits.poll()) break;
                 Thread.sleep(auditTask.state() == ScanTask.State.PAUSED ? 500 : 2000);
             }
+            if (checks != null) {
+                drain("audit", false, auditTask);
+                checks.finish();
+                recount(auditTask);
+            }
             if (ready.isEmpty() && !crawlTask.cancelled()) {
                 // No site could be crawled: the reasons are in the log, one a site.
                 crawlTask.log("Crawl finished: " + crawlTask.requests() + " request(s)");
@@ -573,6 +604,7 @@ public final class ZapScanner {
                 auditTask.log("Audit finished: " + finds + " finding(s)");
             }
         } finally {
+            if (checks != null) checks.close();
             audits.stopAll();
             sites.stopRest();
             auditTask.setState(ScanTask.State.FINISHED);
@@ -1056,6 +1088,13 @@ public final class ZapScanner {
                 ctx.addIssue(is);
             }
         } while (all && feed.more() && !task.cancelled());
+        recount(task);
+    }
+
+    private CustomChecks checks;
+
+    private void recount(ScanTask task) {
+        String source = "Scan " + task.number;
         // The card counts are this task's de-duplicated findings by severity, not
         // the raw alert count: a site-wide finding seen on many URLs is one issue,
         // so counting raw alerts over-stated the total many times over.
@@ -1315,6 +1354,12 @@ public final class ZapScanner {
         HttpService s = (target != null) ? HttpService.parse(target) : null;
         if (s == null) return false;
         HttpMessage req = requestOf(m);
+        HttpMessage answer = responseOf(m);
+        if ("crawl".equals(tool) && answer != null && !refusedByEngine(answer)) {
+            LogEntry page = new LogEntry(tool, s, req);
+            page.setResponse(answer);
+            CustomChecks.offer(page);
+        }
         if (scanScope != null) {
             // Nothing outside a scan's scope is attributed to it. The JavaScript crawl drives a real
             // browser, though, which loads each page's outside resources and calls the services its
@@ -1326,8 +1371,7 @@ public final class ZapScanner {
             return false;
         }
         LogEntry e = new LogEntry(tool, s, req);
-        HttpMessage res = responseOf(m);
-        if (res != null) e.setResponse(res);
+        if (answer != null) e.setResponse(answer);
         ctx.store().add(e);
         if (toSiteMap) ctx.siteMapChanged(e);
         return true;

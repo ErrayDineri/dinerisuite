@@ -55,6 +55,8 @@ public class LoggerTool implements ToolModule {
         // Newest first, so the most recent entry stays at the top of the table.
         sorter.setSortKeys(java.util.List.of(new RowSorter.SortKey(0, SortOrder.DESCENDING)));
 
+        opensuite.ui.TableLayoutMenu.customColumns(table, model.scripts, ctx.settings(), "logger");
+
         reqView = new MessageEditor(ctx, MessageEditor.REQUEST, false);
         respView = new MessageEditor(ctx, MessageEditor.RESPONSE, false);
         respView.setInspectorOnly();   // the Logger keeps no notes; its side panel is the Inspector alone
@@ -161,6 +163,7 @@ public class LoggerTool implements ToolModule {
     private final class Model extends AbstractTableModel {
         private final String[] cols = {"#", "Time", "Tool", "Method", "Host", "Path", "Query",
                 "Param count", "Status code", "Length", "Start response timer", "Comment"};
+        private final opensuite.script.ScriptColumns scripts = new opensuite.script.ScriptColumns();
         private final List<LogEntry> all = new ArrayList<>();
         private final List<LogEntry> shown = new ArrayList<>();
         private final DateFormat fmt = new java.text.SimpleDateFormat("HH:mm:ss d MMM yyyy");
@@ -199,11 +202,12 @@ public class LoggerTool implements ToolModule {
         LogEntry at(int r) { return (r >= 0 && r < shown.size()) ? shown.get(r) : null; }
 
         @Override public int getRowCount() { return shown.size(); }
-        @Override public int getColumnCount() { return cols.length; }
-        @Override public String getColumnName(int c) { return cols[c]; }
-        @Override public Class<?> getColumnClass(int c) { return c == 0 ? Integer.class : String.class; }
+        @Override public int getColumnCount() { return cols.length + scripts.count(); }
+        @Override public String getColumnName(int c) { return c < cols.length ? cols[c] : scripts.name(c - cols.length); }
+        @Override public Class<?> getColumnClass(int c) { return c >= cols.length ? Object.class : c == 0 ? Integer.class : String.class; }
         @Override public Object getValueAt(int r, int c) {
             LogEntry e = shown.get(r);
+            if (c >= cols.length) return scripts.value(c - cols.length, e);
             return switch (c) {
                 case 0 -> e.number();
                 case 1 -> fmt.format(e.time());

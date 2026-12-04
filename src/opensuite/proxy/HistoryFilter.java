@@ -54,6 +54,10 @@ public class HistoryFilter implements Serializable {
     public boolean searchCaseSensitive = false;
     public boolean searchNegative = false;
 
+    /** The saved filter script rows must also pass, by name; empty for none. Only the name is kept with a project, never the script. */
+    public String script = "";
+    private transient opensuite.script.RowScript running;
+
     public transient Scope scope;
 
     // Cached compiled regex, rebuilt when the term or its flags change.
@@ -125,7 +129,24 @@ public class HistoryFilter implements Serializable {
             if (searchNegative) hit = !hit;
             if (!hit) return false;
         }
-        return true;
+        return passesScript(e);
+    }
+
+    /** A row the script cannot answer for stays: a broken script must not hide traffic. */
+    private boolean passesScript(LogEntry e) {
+        if (script == null || script.isEmpty()) return true;
+        if (running == null) running = new opensuite.script.RowScript(script, opensuite.extensions.ScriptLibraryPanel.Function.FILTER);
+        try {
+            return Boolean.TRUE.equals(running.value(e));
+        } catch (opensuite.script.ScriptException ex) {
+            return true;
+        }
+    }
+
+    /** Use a saved script from now on, read again from the library; an empty name for none. */
+    public void useScript(String name) {
+        script = name == null ? "" : name;
+        running = null;
     }
 
     private boolean fullTextMatch(LogEntry e) {
@@ -169,7 +190,8 @@ public class HistoryFilter implements Serializable {
                 && !notesOnly && !highlightedOnly
                 && allMimeShown() && allStatusShown()
                 && !(extShowOnlyOn && !extShowOnly.isBlank()) && !(extHideOn && !extHide.isBlank())
-                && (searchTerm == null || searchTerm.isBlank());
+                && (searchTerm == null || searchTerm.isBlank())
+                && (script == null || script.isEmpty());
     }
 
     /**
@@ -213,6 +235,10 @@ public class HistoryFilter implements Serializable {
         if (searchTerm != null && !searchTerm.isBlank())
             parts.add((searchNegative ? "hiding items matching \"" : "showing only items matching \"") + searchTerm + "\"");
         if (hideEmptyFolders) parts.add("hiding empty folders");
+        if (script != null && !script.isEmpty()) {
+            boolean failed = running != null && !running.problem().isEmpty();
+            parts.add("script \"" + script + "\"" + (failed ? " (showing rows it failed on: " + running.problem().lines().findFirst().orElse("") + ")" : ""));
+        }
 
         if (parts.isEmpty()) return "Showing all items";
         String s = String.join("; ", parts);
@@ -241,6 +267,7 @@ public class HistoryFilter implements Serializable {
         extShowOnlyOn = extHideOn = false;
         searchTerm = "";
         hideEmptyFolders = false;
+        useScript("");
     }
 
     public HistoryFilter copy() {
@@ -262,5 +289,6 @@ public class HistoryFilter implements Serializable {
         searchTerm = o.searchTerm; searchRegex = o.searchRegex;
         searchCaseSensitive = o.searchCaseSensitive; searchNegative = o.searchNegative;
         scope = o.scope;
+        useScript(o.script);
     }
 }

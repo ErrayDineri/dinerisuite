@@ -1,5 +1,6 @@
 package opensuite.extensions;
 
+import opensuite.script.ScriptLibrary;
 import opensuite.ui.Glyphs;
 import opensuite.ui.Theme;
 import opensuite.ui.Ui;
@@ -41,7 +42,7 @@ public final class ScriptLibraryPanel extends JPanel {
             for (Function f : values()) if (f.label.equalsIgnoreCase(label) || f.name().equalsIgnoreCase(label)) return f;
             return FILTER;
         }
-        String dir() { return name().toLowerCase().replace('_', '-'); }
+        public String dir() { return name().toLowerCase().replace('_', '-'); }
     }
 
     public record Script(String name, Function function, Path file, long modified) {}
@@ -51,9 +52,21 @@ public final class ScriptLibraryPanel extends JPanel {
     private final Function only;              // null = every function
     private final List<Script> scripts = new ArrayList<>();
     private final DefaultTableModel model = new DefaultTableModel(
-            new Object[]{"Name", "Function", "Location", "Date last modified"}, 0) {
-        @Override public boolean isCellEditable(int r, int c) { return false; }
+            new Object[]{"Name", "Function", "Location", "Date last modified", "Enabled"}, 0) {
+        @Override public boolean isCellEditable(int r, int c) {
+            return c == ENABLED && scripts.get(r).function() == Function.SCAN_CHECK;
+        }
+        @Override public Class<?> getColumnClass(int c) { return c == ENABLED ? Boolean.class : String.class; }
+        @Override public void setValueAt(Object v, int r, int c) {
+            if (c != ENABLED) return;
+            try { ScriptLibrary.setEnabled(scripts.get(r).name(), Boolean.TRUE.equals(v)); }
+            catch (IOException e) { say("Could not switch the check: " + e.getMessage()); return; }
+            super.setValueAt(v, r, c);
+        }
     };
+    private static final int ENABLED = 4;
+    /** What became of the script last saved. */
+    private final JTextArea result = Ui.note("");
     private final JTable table = new JTable(model);
     private final JPanel right = new JPanel(new BorderLayout());
     private final JTextArea editor = new JTextArea();
@@ -131,7 +144,21 @@ public final class ScriptLibraryPanel extends JPanel {
 
         Ui.styleTable(table);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        Ui.distributeWidths(table, 160, 110, 160, 140);
+        Ui.distributeWidths(table, 160, 110, 120, 140, 60);
+        // Only scan checks are switched on and off: the others run when they are chosen.
+        if (only != null && only != Function.SCAN_CHECK) table.removeColumn(table.getColumnModel().getColumn(ENABLED));
+        else table.getColumnModel().getColumn(ENABLED).setCellRenderer(new javax.swing.table.TableCellRenderer() {
+            private final JCheckBox box = new JCheckBox();
+            private final JLabel none = new JLabel();
+            @Override public Component getTableCellRendererComponent(JTable t, Object v, boolean sel, boolean f, int r, int c) {
+                JComponent cell = v == null ? none : box;
+                box.setSelected(Boolean.TRUE.equals(v));
+                box.setHorizontalAlignment(SwingConstants.CENTER);
+                cell.setOpaque(true);
+                cell.setBackground(sel ? t.getSelectionBackground() : t.getBackground());
+                return cell;
+            }
+        });
         table.getSelectionModel().addListSelectionListener(e -> { if (!e.getValueIsAdjusting()) onSelect(); });
         table.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override public void mouseClicked(java.awt.event.MouseEvent e) { if (e.getClickCount() == 2) editSelected(); }
@@ -207,6 +234,7 @@ public final class ScriptLibraryPanel extends JPanel {
 
     private void showEditor(Script s, String text) {
         right.removeAll();
+        say("");
         editing = s;
         nameField.setText(s == null ? "" : s.name());
         functionBox.setSelectedItem(s == null ? (only == null ? Function.FILTER.label : only.label) : s.function().label);
@@ -227,6 +255,10 @@ public final class ScriptLibraryPanel extends JPanel {
         JPanel bar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
         bar.setOpaque(false);
         bar.add(cancel); bar.add(save);
+        JPanel foot = new JPanel(new BorderLayout());
+        foot.setOpaque(false);
+        foot.add(result, BorderLayout.CENTER);
+        foot.add(bar, BorderLayout.SOUTH);
 
         JPanel top = Ui.vbox(form, Box.createVerticalStrut(4), sig);
         top.setBorder(Ui.pad(0, 0, 6, 0));
@@ -235,7 +267,7 @@ public final class ScriptLibraryPanel extends JPanel {
         p.setBorder(Ui.pad(0, 8, 0, 0));
         p.add(top, BorderLayout.NORTH);
         p.add(Ui.scroll(editor), BorderLayout.CENTER);
-        p.add(bar, BorderLayout.SOUTH);
+        p.add(foot, BorderLayout.SOUTH);
         right.add(p, BorderLayout.CENTER);
         right.revalidate();
         right.repaint();
@@ -271,7 +303,9 @@ public final class ScriptLibraryPanel extends JPanel {
         return switch (f) {
             case FILTER -> "return true;\n";
             case CUSTOM_ACTION -> "// act on the message\n";
-            case SCAN_CHECK -> "return java.util.List.of();\n";
+            case SCAN_CHECK -> "if (base.response().hasHeader(\"X-Example\")) {\n"
+                    + "    return List.of(utilities.issue(\"Example header\", base).low().detail(\"The response has an X-Example header.\").build());\n"
+                    + "}\nreturn List.of();\n";
             case TABLE_COLUMN -> "return requestResponse.response() == null ? \"\" : requestResponse.response().statusCode();\n";
         };
     }
@@ -293,6 +327,30 @@ public final class ScriptLibraryPanel extends JPanel {
         }
         reload("");
         selectByFile(file);
+        check(new ScriptLibrary.Saved(safe(name), f, file));
+    }
+
+    private void say(String text) {
+        result.setText(text);
+        result.revalidate();
+    }
+
+    /** Say whether the saved script compiles. The first time takes a moment, so it is not done on the event thread. */
+    private void check(ScriptLibrary.Saved saved) {
+        say("Checking...");
+        Thread t = new Thread(() -> {
+            String outcome;
+            try {
+                ScriptLibrary.open(saved).close();
+                outcome = "Saved. The script has no errors.";
+            } catch (opensuite.script.ScriptException e) {
+                outcome = "Saved, but the script does not run yet.\n" + e.getMessage();
+            }
+            String text = outcome;
+            SwingUtilities.invokeLater(() -> { if (editing != null && editing.file().equals(saved.file())) say(text); });
+        }, "script-check");
+        t.setDaemon(true);
+        t.start();
     }
 
     private void duplicateSelected() {
@@ -379,7 +437,8 @@ public final class ScriptLibraryPanel extends JPanel {
         }
         scripts.sort((a, b) -> Long.compare(b.modified(), a.modified()));
         for (Script s : scripts) {
-            model.addRow(new Object[]{s.name(), s.function().label, "Library", FMT.format(Instant.ofEpochMilli(s.modified()))});
+            model.addRow(new Object[]{s.name(), s.function().label, "Library", FMT.format(Instant.ofEpochMilli(s.modified())),
+                    s.function() == Function.SCAN_CHECK ? ScriptLibrary.enabled(new ScriptLibrary.Saved(s.name(), s.function(), s.file())) : null});
         }
         if (scripts.isEmpty()) showEmpty();
     }

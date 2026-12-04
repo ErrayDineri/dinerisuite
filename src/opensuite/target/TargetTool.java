@@ -363,6 +363,7 @@ public class TargetTool implements ToolModule {
         Ui.exactWidths(itemsTable, 186, 73, 186, 73, 121, 73, 111, 186, 186, 113);
         Ui.centerCells(itemsTable);
         itemsTable.getColumnModel().getColumn(3).setCellRenderer(new Ui.TickRenderer());
+        opensuite.ui.TableLayoutMenu.customColumns(itemsTable, itemsModel.scripts, ctx.settings(), "sitemap");
 
         reqView = new MessageEditor(ctx, MessageEditor.REQUEST, false);
         respView = new MessageEditor(ctx, MessageEditor.RESPONSE, false);
@@ -1191,6 +1192,7 @@ public class TargetTool implements ToolModule {
     private static class ItemsModel extends AbstractTableModel {
         private final String[] cols = {"Host", "Method", "URL", "Params", "Status code", "Length", "MIME type", "Title",
                 "Notes", "Time requested"};
+        private final opensuite.script.ScriptColumns scripts = new opensuite.script.ScriptColumns();
         private final java.text.SimpleDateFormat stamp = new java.text.SimpleDateFormat("HH:mm:ss d MMM yyyy");
         private List<LogEntry> all = new ArrayList<>();
         private List<LogEntry> entries = new ArrayList<>();
@@ -1212,12 +1214,13 @@ public class TargetTool implements ToolModule {
         LogEntry at(int r) { return (r >= 0 && r < entries.size()) ? entries.get(r) : null; }
 
         @Override public int getRowCount() { return entries.size(); }
-        @Override public int getColumnCount() { return cols.length; }
-        @Override public String getColumnName(int c) { return cols[c]; }
-        @Override public Class<?> getColumnClass(int c) { return c == 3 ? Boolean.class : String.class; }
+        @Override public int getColumnCount() { return cols.length + scripts.count(); }
+        @Override public String getColumnName(int c) { return c < cols.length ? cols[c] : scripts.name(c - cols.length); }
+        @Override public Class<?> getColumnClass(int c) { return c >= cols.length ? Object.class : c == 3 ? Boolean.class : String.class; }
 
         @Override public Object getValueAt(int r, int c) {
             LogEntry e = entries.get(r);
+            if (c >= cols.length) return scripts.value(c - cols.length, e);
             return switch (c) {
                 case 0 -> e.service().url();
                 case 1 -> e.request() == null || "link".equals(e.tool()) ? "" : e.request().method();
