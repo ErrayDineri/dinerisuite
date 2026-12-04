@@ -92,7 +92,9 @@ public final class LineGutter extends JComponent {
         Rectangle clip = g2.getClipBounds();
         int n = root.getElementCount();
         int[] shown = numbers != null && numbers.length == n ? numbers : null;
-        for (int i = 0; i < n; i++) {
+        // From the line at the top of what is being drawn, so that a long message costs no more than a short one.
+        int top = root.getElementIndex(text.viewToModel2D(new Point(0, clip.y)));
+        for (int i = Math.max(0, top - 1); i < n; i++) {
             if (shown != null && shown[i] == 0) continue;
             try {
                 java.awt.geom.Rectangle2D r = text.modelToView2D(root.getElement(i).getStartOffset());

@@ -384,7 +384,7 @@ public final class ZapEngine {
                 CrawlWatch.arm(api);
                 return;
             }
-            Thread.sleep(1500);
+            Thread.sleep(150);
         }
         throw new IOException("Scan engine did not become ready in time");
     }

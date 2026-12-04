@@ -43,7 +43,7 @@ public class HistoryModel extends AbstractTableModel {
     }
 
     public synchronized void updated(LogEntry e) {
-        int i = shown.indexOf(e);
+        int i = shown.lastIndexOf(e);       // the newest are the ones that change
         if (i >= 0) fireTableRowsUpdated(i, i);
         else if (filter.test(e) && all.contains(e)) reapply();
     }

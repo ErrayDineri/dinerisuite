@@ -133,6 +133,7 @@ public class MessageEditor extends JPanel {
      */
     private final JTextPane prettyPane = new JTextPane() {
         @Override public boolean getScrollableTracksViewportWidth() { return wrapLines; }
+        @Override public void updateUI() { setUI(new LargeText.PaneUI(this, this::getScrollableTracksViewportWidth)); }
     };
 
     /**
@@ -173,7 +174,9 @@ public class MessageEditor extends JPanel {
         };
         @Override public javax.swing.text.ViewFactory getViewFactory() { return factory; }
     }
-    private final JTextArea rawArea = new JTextArea();
+    private final JTextArea rawArea = new JTextArea() {
+        @Override public void updateUI() { setUI(new LargeText.AreaUI(this)); }
+    };
     private final HexView hexView;
     private final JEditorPane renderPane = new JEditorPane();
 
@@ -1238,11 +1241,11 @@ public class MessageEditor extends JPanel {
         updating = true;
         String text = textOf(message);
         String pretty = prettyTextOf(message);
-        prettyPane.setText(pretty);
+        LargeText.setText(prettyPane, pretty);
         // Lines the formatting added carry no number; the message's own lines keep theirs.
         if (prettyGutter != null) prettyGutter.setNumbers(PrettyPrint.sourceLines(text, pretty));
         applySyntax();
-        rawArea.setText(text);
+        LargeText.setText(rawArea, text);
         prettyPane.setCaretPosition(0);
         rawArea.setCaretPosition(0);
         updating = false;
@@ -1270,7 +1273,7 @@ public class MessageEditor extends JPanel {
         JTextComponent a = activeText();
         String text = a == prettyPane ? prettyTextOf(message) : textOf(message);
         if (a.getText().equals(text)) { updating = false; }
-        else { a.setText(text); a.setCaretPosition(0); updating = false; }
+        else { LargeText.setText(a, text); a.setCaretPosition(0); updating = false; }
         if (a == prettyPane) applySyntax();
         updating = false;
         refreshViews();

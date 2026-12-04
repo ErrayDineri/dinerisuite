@@ -191,6 +191,8 @@ public class MessageStore {
         private static final long SYNC_INTERVAL_MS = 2000;
 
         private record Task(byte kind, LogEntry entry, long bytes) {}
+        /** Put on the queue by close(), so the thread does not sit out its wait for the next entry. */
+        private static final Task STOP = new Task(REMOVE, null, 0);
 
         private final ProjectStore store;
         private final BlockingQueue<Task> queue = new LinkedBlockingQueue<>();
@@ -224,7 +226,7 @@ public class MessageStore {
                 Task t = null;
                 try { t = queue.poll(1, TimeUnit.SECONDS); }
                 catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
-                if (t != null) {
+                if (t != null && t != STOP) {
                     try { apply(t); }
                     catch (Exception ex) { Debug.log("could not persist entry " + t.entry().number() + ": " + ex); }
                     synchronized (gate) { pendingBytes -= t.bytes(); gate.notifyAll(); }
@@ -258,6 +260,7 @@ public class MessageStore {
         void close() {
             running = false;
             synchronized (gate) { gate.notifyAll(); }
+            queue.add(STOP);
             // Wait generously for the queue to drain so a clean shutdown flushes
             // everything recorded; the queue is bounded, so this terminates well
             // within the bound even on a slow disk.

@@ -172,6 +172,7 @@ public class Main {
                 frame.toFront();
                 frame.requestFocus();
                 Debug.log("main window is visible");
+                opensuite.script.ScriptCompiler.warmUp();
             };
 
             // A project path on the command line (as a .osuite file association

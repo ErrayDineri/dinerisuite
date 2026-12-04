@@ -45,7 +45,11 @@ public class CertificateAuthority {
     private final Path storePath;
     private X509Certificate caCert;
     private PrivateKey caKey;
-    private KeyPair leafKeyPair;
+    private final java.util.concurrent.FutureTask<KeyPair> leafKey = new java.util.concurrent.FutureTask<>(() -> {
+        KeyPairGenerator g = KeyPairGenerator.getInstance(KEY_ALG);
+        g.initialize(LEAF_KEY_SIZE);
+        return g.generateKeyPair();
+    });
 
     /**
      * Leaf contexts by host, kept bounded: a long session through many hosts
@@ -72,11 +76,14 @@ public class CertificateAuthority {
         if (Files.exists(storePath)) loadCa(); else generateCa();
         // One leaf key pair is reused across hosts. Generating RSA keys is the
         // expensive part; reusing the key while varying the certificate keeps
-        // first contact with a new host fast.
-        KeyPairGenerator g = KeyPairGenerator.getInstance(KEY_ALG);
-        g.initialize(LEAF_KEY_SIZE);
-        this.leafKeyPair = g.generateKeyPair();
+        // first contact with a new host fast. It is made meanwhile, so that the
+        // window need not wait for it; whoever needs it first does.
+        Thread t = new Thread(leafKey, "leaf-key");
+        t.setDaemon(true);
+        t.start();
     }
+
+    private KeyPair leafKeyPair() throws Exception { return leafKey.get(); }
 
     public X509Certificate caCertificate() { return caCert; }
 
@@ -240,7 +247,7 @@ public class CertificateAuthority {
         ks.load(null, PASSWORD);
         // A self-signed leaf stands alone; a CA-signed one carries the CA so
         // the client can build the chain.
-        ks.setKeyEntry("leaf", leafKeyPair.getPrivate(), PASSWORD,
+        ks.setKeyEntry("leaf", leafKeyPair().getPrivate(), PASSWORD,
                 selfSigned ? new Certificate[]{leaf} : new Certificate[]{leaf, caCert});
         return contextOf(ks, PASSWORD);
     }
@@ -280,7 +287,7 @@ public class CertificateAuthority {
 
         X509v3CertificateBuilder b = new JcaX509v3CertificateBuilder(
                 subject, BigInteger.valueOf(now + host.hashCode()), from, to,
-                subject, leafKeyPair.getPublic());
+                subject, leafKeyPair().getPublic());
         b.addExtension(Extension.basicConstraints, false, new BasicConstraints(false));
         b.addExtension(Extension.keyUsage, true,
                 new KeyUsage(KeyUsage.digitalSignature | KeyUsage.keyEncipherment));
@@ -291,7 +298,7 @@ public class CertificateAuthority {
                 : new GeneralName(GeneralName.dNSName, host);
         b.addExtension(Extension.subjectAlternativeName, false, new GeneralNames(gn));
 
-        ContentSigner signer = new JcaContentSignerBuilder(SIG_ALG).build(leafKeyPair.getPrivate());
+        ContentSigner signer = new JcaContentSignerBuilder(SIG_ALG).build(leafKeyPair().getPrivate());
         return new JcaX509CertificateConverter().getCertificate(b.build(signer));
     }
 
@@ -307,7 +314,7 @@ public class CertificateAuthority {
         X509v3CertificateBuilder b = new JcaX509v3CertificateBuilder(
                 issuer,
                 BigInteger.valueOf(now + host.hashCode()),
-                from, to, subject, leafKeyPair.getPublic());
+                from, to, subject, leafKeyPair().getPublic());
 
         b.addExtension(Extension.basicConstraints, false, new BasicConstraints(false));
         b.addExtension(Extension.keyUsage, true,

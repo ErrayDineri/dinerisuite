@@ -63,4 +63,17 @@ if [ -r "$HOME/.opensuite/memory-mb" ]; then
     MB="$(tr -cd '0-9' < "$HOME/.opensuite/memory-mb" | cut -c1-7)"
     if [ -n "$MB" ] && [ "$MB" -ge 256 ]; then MEMORY=("-Xmx${MB}m"); fi
 fi
-exec java "${MEMORY[@]}" -XX:+UseG1GC -XX:G1PeriodicGCInterval=300000 "${ARGS[@]}" -jar "$DIR/dist/opensuite.jar" "$@"
+# A startup cache makes the window open sooner. Java writes it as the app is
+# closed for the first time after a build, and takes it up on every launch
+# after that; a cache that no longer fits is ignored. The pinned JDK only,
+# since older ones do not know the option.
+CACHE=()
+AOT="$HOME/.opensuite/cache/startup.aot"
+if [ -x "$DIR/jdk/bin/java" ] && grep -q '^JAVA_VERSION="25' "$DIR/jdk/release" 2>/dev/null; then
+    if [ -s "$AOT" ] && [ "$AOT" -nt "$DIR/dist/opensuite.jar" ] && [ "$AOT" -nt "$DIR/jdk/release" ]; then
+        CACHE=("-XX:AOTCache=$AOT" -Xlog:aot=off -Xlog:cds=off)
+    elif mkdir -p "${AOT%/*}" 2>/dev/null; then
+        CACHE=("-XX:AOTCacheOutput=$AOT" -Xlog:aot=off -Xlog:cds=off)
+    fi
+fi
+exec java "${MEMORY[@]}" "${CACHE[@]}" -XX:+UseG1GC -XX:G1PeriodicGCInterval=300000 "${ARGS[@]}" -jar "$DIR/dist/opensuite.jar" "$@"

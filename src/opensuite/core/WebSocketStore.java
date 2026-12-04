@@ -203,7 +203,9 @@ public final class WebSocketStore {
 
         private final WebSocketStore owner;
         private final ProjectStore store;
-        private final BlockingQueue<WebSocketMessage> queue = new LinkedBlockingQueue<>();
+        /** Put on the queue by close(), so the thread does not sit out its wait for the next frame. */
+        private static final Object STOP = new Object();
+        private final BlockingQueue<Object> queue = new LinkedBlockingQueue<>();
         private final Object gate = new Object();
         private long pendingBytes;
         private volatile boolean running = true;
@@ -232,10 +234,10 @@ public final class WebSocketStore {
         private void run() {
             long lastSync = System.currentTimeMillis();
             while (running || !queue.isEmpty()) {
-                WebSocketMessage m = null;
-                try { m = queue.poll(1, TimeUnit.SECONDS); }
+                Object next = null;
+                try { next = queue.poll(1, TimeUnit.SECONDS); }
                 catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
-                if (m != null) {
+                if (next instanceof WebSocketMessage m) {
                     try { apply(m); }
                     catch (Exception ex) { Debug.log("could not persist a websocket frame: " + ex); }
                     synchronized (gate) { pendingBytes -= m.length(); gate.notifyAll(); }
@@ -258,6 +260,7 @@ public final class WebSocketStore {
         void close() {
             running = false;
             synchronized (gate) { gate.notifyAll(); }
+            queue.add(STOP);
             // Wait generously for the queue to drain so a clean shutdown
             // flushes every frame relayed; the queue is bounded, so this
             // terminates well within the bound even on a slow disk.

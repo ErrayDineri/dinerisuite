@@ -36,6 +36,23 @@ public final class ScriptCompiler {
     /** Whether this Java can compile scripts: a trimmed runtime may come without a compiler. */
     public static boolean available() { return ToolProvider.getSystemJavaCompiler() != null; }
 
+    /** Load the compiler meanwhile, when there are scripts for it: the first use of it takes longest. */
+    public static void warmUp() {
+        if (!available()) return;
+        Thread t = new Thread(() -> {
+            try {
+                for (Function f : Function.values()) {
+                    if (ScriptLibrary.list(f).isEmpty()) continue;
+                    compile("warm-up", Function.FILTER, "return true;").close();
+                    return;
+                }
+            } catch (ScriptException | RuntimeException e) { opensuite.core.Debug.log("script compiler warm-up: " + e); }
+        }, "script-warm-up");
+        t.setDaemon(true);
+        t.setPriority(Thread.MIN_PRIORITY);
+        t.start();
+    }
+
     public static Script compile(String name, Function function, String text) throws ScriptException {
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) throw new ScriptException("Scripts need a Java runtime that includes its compiler, and this one does not.");
