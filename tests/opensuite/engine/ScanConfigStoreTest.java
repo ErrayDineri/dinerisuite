@@ -24,6 +24,15 @@ public final class ScanConfigStoreTest {
     public void run() {
         Harness.suite("scan configuration library");
 
+        Harness.test("the numbers for the parts of a request are the engine's own", () -> {
+            // ScannerParam: TARGET_QUERYSTRING 1, POSTDATA 2, COOKIE 4, HTTPHEADERS 8, URLPATH 16.
+            Expect.equal(ScanConfig.INJECT_QUERY, 1, "query");
+            Expect.equal(ScanConfig.INJECT_BODY, 2, "body");
+            Expect.equal(ScanConfig.INJECT_COOKIE, 4, "cookies");
+            Expect.equal(ScanConfig.INJECT_HEADERS, 8, "headers");
+            Expect.equal(ScanConfig.INJECT_PATH, 16, "URL path");
+        });
+
         String home = System.getProperty("user.home");
         Path tmp;
         try { tmp = Files.createTempDirectory("opensuite-configs"); }

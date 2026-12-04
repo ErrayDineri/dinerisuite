@@ -32,12 +32,12 @@ public record ScanConfig(
         int scanDurationMin      // active-scan time backstop (0 = none; not a tier dial)
 ) {
 
-    // Injection points (ZAP ScannerParam injectable bitmask).
+    // Injection points: the engine's own numbers for them (ScannerParam.TARGET_*), which it is handed as they are.
     public static final int INJECT_QUERY   = 1;
     public static final int INJECT_BODY    = 2;
-    public static final int INJECT_PATH    = 4;
+    public static final int INJECT_COOKIE  = 4;
     public static final int INJECT_HEADERS = 8;
-    public static final int INJECT_COOKIE  = 16;
+    public static final int INJECT_PATH    = 16;
     /** Every injection point: query, body, URL path, headers and cookies. */
     public static final int INJECT_ALL =
             INJECT_QUERY | INJECT_BODY | INJECT_PATH | INJECT_HEADERS | INJECT_COOKIE;

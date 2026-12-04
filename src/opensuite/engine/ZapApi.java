@@ -735,6 +735,9 @@ public final class ZapApi {
      */
     public void setInjectableParams(int mask) throws Exception {
         call("ascan", "action", "setOptionTargetParamsInjectable", p("Integer", String.valueOf(mask)));
+        // The engine tests the headers only of requests that have parameters too, unless told otherwise; an API call
+        // carrying nothing but its token is the very one whose headers need testing.
+        call("ascan", "action", "setOptionScanHeadersAllRequests", p("Boolean", String.valueOf((mask & ScanConfig.INJECT_HEADERS) != 0)));
     }
 
     /**
