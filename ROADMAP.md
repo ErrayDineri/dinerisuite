@@ -21,10 +21,4 @@ This file is generated from the registry in `src/opensuite/ui/Unbuilt.java`, whi
 |---|---|
 | Custom actions > Running an action on the shown message | `OT-MSG-CUSTOMACTION` |
 
-## Decoder
-
-| Feature | Reference |
-|---|---|
-| Encoding as brotli | `OT-DECODER-BROTLI` |
-
-6 open items.
+5 open items.
