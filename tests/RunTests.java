@@ -39,6 +39,7 @@ public final class RunTests {
         new opensuite.script.ScriptTest().run();
         new opensuite.script.ScriptUseTest().run();
         new opensuite.engine.CustomChecksTest().run();
+        new opensuite.engine.AddonStoreTest().run();
         new opensuite.ui.MessageEditorJsonTest().run();
         new opensuite.core.HttpMessageTitleTest().run();
         new opensuite.csrf.CsrfPocTest().run();

@@ -48,7 +48,6 @@ public final class Unbuilt {
     // Declaration order is the order shown on the roadmap, grouped by tool.
 
     public static final Unbuilt EXT_RUNTIMES = of("OT-EXT-RUNTIMES", "Extensions > Installed > Python and Ruby extensions");
-    public static final Unbuilt EXT_STORE = of("OT-EXT-STORE", "Extensions > Store > Installing an add-on from inside the suite");
 
 
     public String code()     { return code; }

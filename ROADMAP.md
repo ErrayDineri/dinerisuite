@@ -11,6 +11,5 @@ This file is generated from the registry in `src/opensuite/ui/Unbuilt.java`, whi
 | Feature | Reference |
 |---|---|
 | Installed > Python and Ruby extensions | `OT-EXT-RUNTIMES` |
-| Store > Installing an add-on from inside the suite | `OT-EXT-STORE` |
 
-2 open items.
+1 open items.
