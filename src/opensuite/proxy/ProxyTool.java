@@ -131,7 +131,7 @@ public class ProxyTool implements ToolModule {
                 // rather than killing the whole suite at startup.
                 ctx.alert("proxy", "failed to initialise proxy: " + e.getMessage());
                 final String why = "The proxy could not start: " + e.getMessage()
-                        + ". Resolve the problem and restart Open Suite.";
+                        + ". Resolve the problem and restart DineriSuite.";
                 // Its settings page says so too, in place of an empty page.
                 SettingsDialog.register("Proxy", () -> {
                     JPanel p = new JPanel(new BorderLayout());
@@ -437,7 +437,7 @@ public class ProxyTool implements ToolModule {
                 body.add(opensuite.ui.EmptyState.of(trafficLights(), 34, on ? "Intercept is on" : "Intercept is off",
                         on ? "Waiting for a message. Requests and responses passing through the proxy "
                              + "are held here for you to review, edit, forward or drop."
-                           : "If you turn Intercept on, messages between Open Suite's browser and your target servers are held "
+                           : "If you turn Intercept on, messages between DineriSuite's browser and your target servers are held "
                              + "here. This enables you to analyze and modify these messages, before you forward them.",
                         520, Theme.BG, opensuite.ui.EmptyState.learnMore(), idleBrowser), on ? "idleOn" : "idleOff");
             }
@@ -685,7 +685,7 @@ public class ProxyTool implements ToolModule {
             page.setMinWidth(969);
 
             page.block("Proxy listeners", SettingsPage.Kind.PROJECT,
-                    "Open Suite uses listeners to receive incoming HTTP requests from your browser. You will need to configure your browser "
+                    "DineriSuite uses listeners to receive incoming HTTP requests from your browser. You will need to configure your browser "
                   + "to use one of the listeners as its proxy server.",
                     null, new ListenersPanel(ctx, server));
 
@@ -731,7 +731,7 @@ public class ProxyTool implements ToolModule {
                     ? "stripping response security headers for the browser; the scanner still audits the server's original response"
                     : "no longer stripping response security headers"));
             page.block("Response modification rules", SettingsPage.Kind.PROJECT,
-                    "Use these settings to control how Open Suite automatically modifies responses.",
+                    "Use these settings to control how DineriSuite automatically modifies responses.",
                     null,
                     unhide,
                     OptionsPage.indent(highlight, 19),
@@ -755,7 +755,7 @@ public class ProxyTool implements ToolModule {
                     null, MatchReplacePanel.block(server, true));
 
             page.block("TLS pass through", SettingsPage.Kind.PROJECT,
-                    "Use these settings to specify destination web servers for which Open Suite will directly pass through TLS connections. No details "
+                    "Use these settings to specify destination web servers for which DineriSuite will directly pass through TLS connections. No details "
                   + "about requests or responses made via these connections will be available in the Proxy intercept view or history.",
                     null, new TlsPassThroughPanel(ctx));
 
@@ -763,15 +763,15 @@ public class ProxyTool implements ToolModule {
             JRadioButton[] onScope = SettingsPage.radios(s, ProjectOptions.OUT_OF_SCOPE_CHOICE, "ask", new String[]{ "stop", "ask", "keep" },
                     "Stop logging out-of-scope items", "Ask the user what to do", "Do nothing");
             page.block("Proxy history logging", SettingsPage.Kind.PROJECT,
-                    "Use this setting to choose whether Open Suite automatically stops sending out-of-scope items to the history and other tools "
+                    "Use this setting to choose whether DineriSuite automatically stops sending out-of-scope items to the history and other tools "
                   + "when you add a target to the scope.",
                     () -> { s.set(ProjectOptions.OUT_OF_SCOPE_CHOICE, "ask"); onScope[1].setSelected(true); },
                     onScope[0], onScope[1], onScope[2]);
 
             JRadioButton[] startup = SettingsPage.radios(s, INTERCEPT_STARTUP, "never", new String[]{ "always", "never", "restore" },
-                    "Always enable", "Always disable", "Restore setting from when Open Suite was last closed");
+                    "Always enable", "Always disable", "Restore setting from when DineriSuite was last closed");
             page.block("Default Proxy interception state", SettingsPage.Kind.USER,
-                    "Use this setting to choose whether interception is enabled by default when you start Open Suite.",
+                    "Use this setting to choose whether interception is enabled by default when you start DineriSuite.",
                     () -> { s.set(INTERCEPT_STARTUP, "never"); startup[1].setSelected(true); },
                     Sections.caption("Enable interception at startup:"),
                     startup[0], startup[1], startup[2]);
@@ -785,7 +785,7 @@ public class ProxyTool implements ToolModule {
             });
             JCheckBox unpack = SettingsPage.check(s, "http.unpackGzip", true, "Unpack gzip / deflate in responses");
             page.block("Miscellaneous", SettingsPage.Kind.PROJECT,
-                    "Use these settings to change details of how Open Suite Proxy behaves.",
+                    "Use these settings to change details of how DineriSuite Proxy behaves.",
                     null,
                     option(s, "http10", false, "Use HTTP/1.0 in requests to server", v -> server.http10 = v),
                     option(s, "http10Responses", false, "Use HTTP/1.0 in responses to client", v -> server.http10Responses = v),
@@ -797,7 +797,7 @@ public class ProxyTool implements ToolModule {
                     option(s, "unpackRequests", false, "Unpack gzip / deflate in requests", v -> server.unpackRequests = v),
                     unpack,
                     option(s, "disableWebInterface", false, "Disable web interface at http://opensuite", v -> server.disableWebInterface = v),
-                    option(s, "suppressErrors", false, "Suppress Open Suite error messages in browser", v -> server.suppressErrors = v),
+                    option(s, "suppressErrors", false, "Suppress DineriSuite error messages in browser", v -> server.suppressErrors = v),
                     option(s, "dontLog", false, "Don't send items to Proxy history or live tasks", v -> server.dontLog = v),
                     notOutOfScope);
 

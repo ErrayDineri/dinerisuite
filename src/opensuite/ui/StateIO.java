@@ -328,7 +328,7 @@ public final class StateIO {
      * since their bodies are read from it when wanted.
      */
     public static List<LogEntry> readHistory(File file, java.util.function.Consumer<java.io.Closeable> keep) throws Exception {
-        if (!ProjectStore.looksLikeStore(file)) throw new IOException("Not an Open Suite project file.");
+        if (!ProjectStore.looksLikeStore(file)) throw new IOException("Not an DineriSuite project file.");
         ProjectStore store = new ProjectStore(file.toPath(), 8L * 1024 * 1024);
         keep.accept(store);
         java.util.LinkedHashMap<Integer, LogEntry> byNumber = new java.util.LinkedHashMap<>();

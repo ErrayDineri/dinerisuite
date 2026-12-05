@@ -65,7 +65,7 @@ public final class SuitePages {
         configure.setBorder(Ui.pad(1, 0, 0, 0));
         // The reference's heading row is 4px taller here (it carries a button we have no use for).
         JPanel block = p.block("REST API", SettingsPage.Kind.USER,
-                "The REST API can be used by other tools to integrate with Open Suite. The REST API exposes sensitive functionality and data, so "
+                "The REST API can be used by other tools to integrate with DineriSuite. The REST API exposes sensitive functionality and data, so "
               + "keep it on the loopback address and require an API key unless you have a reason not to.",
                 () -> { SettingsPage.clearPrefix(s, "rest."); running.setSelected(false); },
                 configure,
@@ -97,7 +97,7 @@ public final class SuitePages {
         JCheckBox auto = Ui.check("Enable auto-updates (requires restart)", false);
         auto.setEnabled(false);
         p.block("Updates [installer version only]", SettingsPage.Kind.USER,
-                "Use this setting to select the update channel that Open Suite should use.",
+                "Use this setting to select the update channel that DineriSuite should use.",
                 () -> SettingsPage.clearPrefix(s, "updates."),
                 auto,
                 opensuite.ui.Sections.gap(6), OptionsPage.indent(SettingsPage.line(22, channelLabel, channel), 10), opensuite.ui.Sections.gap(11),
@@ -120,11 +120,11 @@ public final class SuitePages {
         Ui.sized(debugId, 264);
         JComponent[] logDir = SettingsPage.path(s, "perf.logDir", System.getProperty("user.home") + "/.opensuite/logs", true, "Choose folder ...", 315);
         // Open Suite has nowhere to send feedback to and never sends any: the box is there, and stays off.
-        JCheckBox submit = Ui.check("Automatically submit feedback about Open Suite's performance", false);
+        JCheckBox submit = Ui.check("Automatically submit feedback about DineriSuite's performance", false);
         submit.setEnabled(false);
-        submit.setToolTipText("Open Suite has no feedback service and sends no data. Use the local log below instead.");
+        submit.setToolTipText("DineriSuite has no feedback service and sends no data. Use the local log below instead.");
         p.block("Performance feedback", SettingsPage.Kind.USER,
-                "You can help improve Open Suite by submitting feedback about its performance. Your feedback contains technical information about Open Suite's internal functioning.",
+                "You can help improve DineriSuite by submitting feedback about its performance. Your feedback contains technical information about DineriSuite's internal functioning.",
                 () -> s.setBool("perf.logLocal", false),
                 OptionsPage.indent(submit, 15),
                 opensuite.ui.Sections.gap(8),
@@ -145,13 +145,13 @@ public final class SuitePages {
         for (JRadioButton b : r) b.addItemListener(e -> show.run());
         show.run();
         p.restoreMark().block("Maximum memory usage", SettingsPage.Kind.USER,
-                "Set the maximum system memory available to Open Suite. Changes apply at the next start. The limit for this session is " + maxMb + " MB.",
+                "Set the maximum system memory available to DineriSuite. Changes apply at the next start. The limit for this session is " + maxMb + " MB.",
                 () -> { r[0].setSelected(true); s.set("perf.memory.mode", "half"); custom.setText(String.valueOf(half)); },
                 opensuite.ui.Sections.text("A higher limit improves performance for large projects and long audits, at the expense of other processes on the system.", 1 + Ui.fontGrowth()),
                 opensuite.ui.Sections.gap(6 + Ui.fontGrowth()),
                 opensuite.ui.Sections.text("Adjust this limit to balance performance with your system's needs:\n"
-                        + "    \u2022  Decrease it if Open Suite's memory use is impacting your system performance.\n"
-                        + "    \u2022  Increase it to speed up Open Suite when working on large projects or if you have spare RAM."),
+                        + "    \u2022  Decrease it if DineriSuite's memory use is impacting your system performance.\n"
+                        + "    \u2022  Increase it to speed up DineriSuite when working on large projects or if you have spare RAM."),
                 opensuite.ui.Sections.gap(21 + Ui.fontGrowth()),
                 r[0], SettingsPage.line(22, r[1], 9, custom, 5, opensuite.ui.Sections.caption("MB")));
         ProjectExtras.memory(p, ctx);
@@ -164,7 +164,7 @@ public final class SuitePages {
         JRadioButton[] r = SettingsPage.radios(s, "temp.mode", "default", new String[]{"default", "custom"}, "Use default system temp directory", "Use custom location:");
         JComponent[] dir = SettingsPage.path(s, "temp.dir", "", true, "Choose folder ...", 214);
         p.block("Temporary files location", SettingsPage.Kind.USER,
-                "Use this setting to configure where Open Suite should store temporary files. Changes will take effect when you restart Open Suite.",
+                "Use this setting to configure where DineriSuite should store temporary files. Changes will take effect when you restart DineriSuite.",
                 () -> { s.set("temp.mode", "default"); s.set("temp.dir", ""); },
                 r[0], SettingsPage.line(22, r[1], 7, dir[0], 5, dir[1]));
         return p;
@@ -179,7 +179,7 @@ public final class SuitePages {
                 () -> s.setBool("startup.pauseTasks", true),
                 pause);
         p.restoreMark().block("Unrecognized project files", SettingsPage.Kind.USER,
-                "Use this setting to configure whether a project file from a different installation of Open Suite should be automatically trusted or not.\n"
+                "Use this setting to configure whether a project file from a different installation of DineriSuite should be automatically trusted or not.\n"
               + "By opting not to trust these project files, we will open the project with any potentially harmful settings removed.",
                 () -> s.setBool(opensuite.ui.StateIO.ALWAYS_TRUST, true),
                 SettingsPage.check(s, opensuite.ui.StateIO.ALWAYS_TRUST, true, "Always trust project files"));
@@ -189,10 +189,10 @@ public final class SuitePages {
     public static SettingsPage shutdown(SuiteContext ctx) {
         Settings s = ctx.settings();
         SettingsPage p = new SettingsPage();
-        p.block("Open Suite's closing behavior", SettingsPage.Kind.USER,
-                "Use this setting to control whether a confirmation alert appears when you close Open Suite.",
+        p.block("DineriSuite's closing behavior", SettingsPage.Kind.USER,
+                "Use this setting to control whether a confirmation alert appears when you close DineriSuite.",
                 () -> s.setBool("suite.noConfirmClose", false),
-                SettingsPage.check(s, "suite.noConfirmClose", false, "Don't confirm before closing Open Suite"));
+                SettingsPage.check(s, "suite.noConfirmClose", false, "Don't confirm before closing DineriSuite"));
         return p;
     }
 }

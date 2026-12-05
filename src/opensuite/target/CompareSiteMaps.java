@@ -68,7 +68,7 @@ final class CompareSiteMaps {
     /** One page's choice of map: the one on screen, or the one in a project file. */
     private static final class Source {
         final JRadioButton current = Ui.radio("Use current site map", true);
-        final JRadioButton fromFile = Ui.radio("Load from an Open Suite project file", false);
+        final JRadioButton fromFile = Ui.radio("Load from an DineriSuite project file", false);
         /** Only offered for the second map: the first map's requests sent again without the session they were made in. */
         final JRadioButton again = Ui.radio("Request map 1 again without its session (no cookies, no Authorization header)", false);
         boolean second;

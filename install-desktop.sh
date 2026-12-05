@@ -24,7 +24,7 @@ else
     APPDIR="$HOME/.local/share/applications"
 fi
 
-echo "Installing Open Suite desktop entry ($SCOPE scope)..."
+echo "Installing DineriSuite desktop entry ($SCOPE scope)..."
 
 # Scalable source, for themes and desktops that prefer SVG.
 mkdir -p "$ICONROOT/scalable/apps"
@@ -58,4 +58,4 @@ command -v update-desktop-database >/dev/null 2>&1 && \
 echo "Installed:"
 echo "  icon  -> $ICONROOT/{scalable,*x*}/apps/opensuite.*"
 echo "  entry -> $APPDIR/opensuite.desktop"
-echo "Open Suite should now appear in your application menu with its own icon."
+echo "DineriSuite should now appear in your application menu with its own icon."

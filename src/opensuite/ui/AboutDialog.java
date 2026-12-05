@@ -34,7 +34,7 @@ public final class AboutDialog {
         });
         panel.add(text, BorderLayout.CENTER);
 
-        JOptionPane.showMessageDialog(parent, panel, "About Open Suite", JOptionPane.PLAIN_MESSAGE);
+        JOptionPane.showMessageDialog(parent, panel, "About DineriSuite", JOptionPane.PLAIN_MESSAGE);
     }
 
     private static String html() {
@@ -42,7 +42,7 @@ public final class AboutDialog {
         String muted = String.format("#%06x", Theme.MUTED.getRGB() & 0xFFFFFF);
         StringBuilder sb = new StringBuilder();
         sb.append("<html><body style='font-family:Dialog;font-size:12pt;width:380px'>");
-        sb.append("<div style='font-size:16pt;font-weight:bold'>Open Suite</div>");
+        sb.append("<div style='font-size:16pt;font-weight:bold'>DineriSuite</div>");
         sb.append("<p>An open-source web security testing suite built around an intercepting proxy.</p>");
         sb.append("<table cellpadding='1' cellspacing='0'>");
         row(sb, "Build", Main.VERSION);
@@ -50,6 +50,7 @@ public final class AboutDialog {
         row(sb, "Java", System.getProperty("java.vendor") + " " + System.getProperty("java.version"));
         row(sb, "System", System.getProperty("os.name") + " " + System.getProperty("os.version")
                 + " (" + System.getProperty("os.arch") + ")");
+        row(sb, "Based on", "Open Suite (github.com/scottsturrock/open-suite)");
         row(sb, "Licence", "GNU AGPL v3.0");
         sb.append("</table>");
         sb.append("<p>");

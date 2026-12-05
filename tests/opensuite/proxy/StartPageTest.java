@@ -10,7 +10,7 @@ public final class StartPageTest {
 
         Harness.test("it is a banner, four columns that each lead somewhere, and the certificate at the foot", () -> {
             String html = StartPage.html(8085, "x");
-            Expect.isTrue(html.contains("<h1>Open Suite, <span>open source.</span></h1>"), "the name in the banner");
+            Expect.isTrue(html.contains("<h1>DineriSuite, <span>open source.</span></h1>"), "the name in the banner");
             Expect.equal(html.split("<h2>").length - 1, 4, "four columns");
             Expect.equal(html.split("class=\"btn\"").length - 1, 5, "one button in the banner and one in each column");
             Expect.isTrue(html.contains("href=\"/cert/download\""), "the certificate link other browsers use");

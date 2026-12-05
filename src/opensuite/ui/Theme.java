@@ -772,7 +772,7 @@ public final class Theme {
         private final ColorUIResource s3 = new ColorUIResource(BG);
         private final ColorUIResource black = new ColorUIResource(TEXT);
         private final FontUIResource font = new FontUIResource(FONT);
-        @Override public String getName() { return "Open Suite"; }
+        @Override public String getName() { return "DineriSuite"; }
         @Override protected ColorUIResource getPrimary1() { return p1; }
         @Override protected ColorUIResource getPrimary2() { return p2; }
         @Override protected ColorUIResource getPrimary3() { return p3; }

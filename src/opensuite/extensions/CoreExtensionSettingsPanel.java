@@ -18,7 +18,7 @@ public final class CoreExtensionSettingsPanel extends OptionsPage {
         JCheckBox reload = bind(s, ExtensionLoader.RELOAD_ON_STARTUP, true, "Automatically reload extensions on startup");
         JCheckBox update = bind(s, "ext.updateOnStartup", true, "Automatically update installed extensions on startup");
         section("Startup behavior",
-                Ui.note("Use these settings to control how Open Suite handles extensions on startup."),
+                Ui.note("Use these settings to control how DineriSuite handles extensions on startup."),
                 reload, update);
 
         JCheckBox hide = bind(s, "ext.hideReloadDialog", true, "Hide dialog on reload");

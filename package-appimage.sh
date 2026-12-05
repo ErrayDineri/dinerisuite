@@ -121,7 +121,7 @@ chmod +x AppDir/AppRun
 cat > AppDir/OpenSuite.desktop <<'DESK'
 [Desktop Entry]
 Type=Application
-Name=Open Suite
+Name=DineriSuite
 Comment=Open web security testing proxy
 Exec=OpenSuite
 Icon=opensuite

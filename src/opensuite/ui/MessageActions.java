@@ -87,7 +87,7 @@ public final class MessageActions {
         ProxyServer server = proxyServer(ctx);
         if (runningPort(server) < 0) {
             JOptionPane.showMessageDialog(parent,
-                    "Start a proxy listener, then open the Open Suite browser. A response\n"
+                    "Start a proxy listener, then open the DineriSuite browser. A response\n"
                     + "can only be displayed through the proxy, which preserves the original URL and page.",
                     "Open response in browser", JOptionPane.INFORMATION_MESSAGE);
             return;
@@ -107,7 +107,7 @@ public final class MessageActions {
         body.setBorder(BorderFactory.createEmptyBorder(14, 16, 12, 16));
 
         JLabel msg = new JLabel("<html>To show this response in your browser, copy the URL below and"
-                + " paste it into a browser that is proxied through Open Suite (the Open Suite browser,"
+                + " paste it into a browser that is proxied through DineriSuite (the DineriSuite browser,"
                 + " opened from the Proxy tab).</html>");
         msg.setAlignmentX(Component.LEFT_ALIGNMENT);
         body.add(msg);

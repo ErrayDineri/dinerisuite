@@ -344,7 +344,7 @@ public class IntruderTool implements ToolModule {
         java.util.Properties p = new java.util.Properties();
         p.putAll(config);
         java.io.StringWriter w = new java.io.StringWriter();
-        try { p.store(w, "Open Suite Intruder attack configuration"); } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+        try { p.store(w, "DineriSuite Intruder attack configuration"); } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
         return w.toString();
     }
 

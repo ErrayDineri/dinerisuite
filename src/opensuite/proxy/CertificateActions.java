@@ -49,7 +49,7 @@ final class CertificateActions {
                 Files.copy(in, ca.storePath(), StandardCopyOption.REPLACE_EXISTING);
                 ctx.alert("proxy", "imported a CA store from " + in);
                 JOptionPane.showMessageDialog(parent,
-                        "The CA store has been replaced. Restart Open Suite for listeners to use it.",
+                        "The CA store has been replaced. Restart DineriSuite for listeners to use it.",
                         "Import CA store", JOptionPane.INFORMATION_MESSAGE);
             }
         } catch (Exception e) {
@@ -74,7 +74,7 @@ final class CertificateActions {
             Files.deleteIfExists(server.ca().storePath());
             ctx.alert("proxy", "deleted the CA store; a new authority is generated at the next start");
             JOptionPane.showMessageDialog(parent,
-                    "The CA store has been removed. A new certificate is generated when Open Suite "
+                    "The CA store has been removed. A new certificate is generated when DineriSuite "
                     + "next starts and must then be trusted in your browser.",
                     "Regenerate CA certificate", JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception e) {

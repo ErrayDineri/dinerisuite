@@ -23,7 +23,7 @@ import java.util.Set;
  */
 final class EngineAddonsSection extends JPanel {
 
-    static final String[] COLUMNS = {"Name", "Version", "Status", "In Open Suite", "Needed by", "State"};
+    static final String[] COLUMNS = {"Name", "Version", "Status", "In DineriSuite", "Needed by", "State"};
 
     private List<ZapEngine.Addon> rows = List.of();
     final DefaultTableModel model = new DefaultTableModel(COLUMNS, 0) {
@@ -39,13 +39,13 @@ final class EngineAddonsSection extends JPanel {
         boolean big = Ui.fontGrowth() > 0;
 
         JButton help = Ui.helpButton("Scan engine add-ons",
-                "An add-on from the Store is code for the scan engine, ZAP. What Open Suite shows of it is its scan checks: "
+                "An add-on from the Store is code for the scan engine, ZAP. What DineriSuite shows of it is its scan checks: "
                 + "active ones under Settings > Scanner > active policy, passive ones under Settings > Scanner > passive, "
                 + "where each can be switched off. They run in your scans like the engine's own checks. "
                 + "Windows, menus, tools and settings pages an add-on adds to ZAP's own window, such as the Fuzzer, "
-                + "do not appear in Open Suite. "
+                + "do not appear in DineriSuite. "
                 + "An add-on that others need was installed with them. "
-                + "The engine takes up an add-on when it starts: one installed while it runs is used once Open Suite is restarted.");
+                + "The engine takes up an add-on when it starts: one installed while it runs is used once DineriSuite is restarted.");
         help.setIcon(Glyphs.help(big ? 22 : 21, Theme.TEXT));
         help.setBorder(big ? Ui.pad(0, 0, 0, 1) : null);
         JPanel headRow = new JPanel(new BorderLayout());
@@ -144,7 +144,7 @@ final class EngineAddonsSection extends JPanel {
         List<String> left = new ArrayList<>();
         for (ZapEngine.Addon other : rows) if (a.needs().contains(other.id()) && neededBy(other, rows).isEmpty()) left.add(other.name());
         say("Removed " + a.name() + "."
-                + (running ? " The running engine keeps it until Open Suite is restarted." : "")
+                + (running ? " The running engine keeps it until DineriSuite is restarted." : "")
                 + (left.isEmpty() ? "" : " " + String.join(" and ", left) + (left.size() == 1 ? " was" : " were")
                         + " installed with it, and nothing needs " + (left.size() == 1 ? "it" : "them") + " now."));
         reload();

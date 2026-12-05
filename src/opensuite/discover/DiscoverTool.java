@@ -66,7 +66,7 @@ public class DiscoverTool implements ToolModule {
                 g2.setPaint(new GradientPaint(0, 0, new Color(0x16, 0x18, 0x2E), getWidth(), getHeight(), new Color(0x0E, 0x10, 0x20)));
                 g2.fillRect(0, 0, getWidth(), getHeight());
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(new Color(0xDB, 0x61, 0x2F, 90));
+                g2.setColor(new Color(0xC5, 0x27, 0x63, 90));
                 g2.setStroke(new BasicStroke(2f));
                 g2.drawLine(getWidth() / 4, getHeight(), getWidth() / 2, 0);
                 g2.dispose();
@@ -77,7 +77,7 @@ public class DiscoverTool implements ToolModule {
         JPanel heroText = new JPanel();
         heroText.setLayout(new BoxLayout(heroText, BoxLayout.Y_AXIS));
         heroText.setOpaque(false);
-        JLabel headline = new JLabel("<html>Open Suite, <span style='color:#DB612F'>open.</span></html>");
+        JLabel headline = new JLabel("<html>DineriSuite, <span style='color:#C52763'>open.</span></html>");
         headline.setFont(new Font("Dialog", Font.BOLD, 36));
         headline.setForeground(Color.WHITE);
         JLabel blurb = new JLabel("<html><div style='width:560px'>A free, open-source web security testing suite: proxy, crawler, scanner, "
@@ -193,7 +193,7 @@ public class DiscoverTool implements ToolModule {
         head.setOpaque(false);
         JLabel h = Ui.heading("Getting started");
         h.setAlignmentX(Component.LEFT_ALIGNMENT);
-        JComponent intro = Ui.note("Open Suite is a free, open-source web security "
+        JComponent intro = Ui.note("DineriSuite is a free, open-source web security "
                 + "testing suite. A typical workflow follows these four steps.");
         intro.setAlignmentX(Component.LEFT_ALIGNMENT);
         intro.setMaximumSize(new Dimension(900, intro.getPreferredSize().height));
@@ -245,14 +245,14 @@ public class DiscoverTool implements ToolModule {
         head.setOpaque(false);
         JLabel h = Ui.heading("Roadmap");
         h.setAlignmentX(Component.LEFT_ALIGNMENT);
-        JComponent intro = Ui.note("Open Suite is developed in the open. The features below are present "
+        JComponent intro = Ui.note("DineriSuite is developed in the open. The features below are present "
                 + "in the interface but not yet implemented, each with a reference code. "
                 + "To implement one, open a pull request on the main project: "
                 + "accepted work is merged with full credit. To discuss a feature or "
                 + "request that it be prioritised, open an issue on the project.");
         intro.setAlignmentX(Component.LEFT_ALIGNMENT);
         intro.setMaximumSize(new Dimension(900, intro.getPreferredSize().height));
-        JButton gh = Ui.primaryButton("Open project on GitHub", "Open the Open Suite project page");
+        JButton gh = Ui.primaryButton("Open project on GitHub", "Open the DineriSuite project page");
         gh.addActionListener(e -> Unbuilt.openProject(root));
         JPanel ghRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         ghRow.setOpaque(false);

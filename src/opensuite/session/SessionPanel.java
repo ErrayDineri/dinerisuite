@@ -43,7 +43,7 @@ public class SessionPanel extends SettingsPage {
         JButton openTracer = Ui.button("Open sessions tracer");
         openTracer.addActionListener(e -> openTracer());
         block("Session handling rules", Kind.PROJECT,
-                "You can define session handling rules to make Open Suite perform specific actions when making HTTP requests. "
+                "You can define session handling rules to make DineriSuite perform specific actions when making HTTP requests. "
               + "Each rule has a defined scope (for particular tools, URLs or parameters), and can perform actions such as adding session cookies, "
               + "logging in to the application, or checking session validity. Before each request is issued, the rules that are in scope for it "
               + "are applied in sequence. Use these settings to manage your active session handling rules.",
@@ -68,7 +68,7 @@ public class SessionPanel extends SettingsPage {
         JButton openJar = Ui.button("Open cookie jar");
         openJar.addActionListener(e -> openCookieJar());
         block("Cookie jar", Kind.PROJECT,
-                "Open Suite maintains a cookie jar that stores all of the cookies issued by visited web sites. Session handling rules can use and "
+                "DineriSuite maintains a cookie jar that stores all of the cookies issued by visited web sites. Session handling rules can use and "
               + "update these cookies to maintain valid sessions with applications that are being tested. You can use the settings below to "
               + "control how the cookie jar is updated automatically, based on traffic from particular tools.",
                 () -> { for (int n = 0; n < feeds.length; n++) {

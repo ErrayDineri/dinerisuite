@@ -344,7 +344,7 @@ public class NewScanWizard extends JDialog {
 
         JScrollPane sp = Ui.scroll(urls);
         sp.setPreferredSize(new Dimension(500, 160));
-        JTextArea urlsNote = Ui.note("Open Suite will begin crawling from these URLs, and by default includes everything "
+        JTextArea urlsNote = Ui.note("DineriSuite will begin crawling from these URLs, and by default includes everything "
                 + "beneath the specified URLs' folders. One URL per line.");
 
         ButtonGroup pg = new ButtonGroup();
@@ -393,7 +393,7 @@ public class NewScanWizard extends JDialog {
         c.gridy = row++; c.insets = new Insets(6, 0, 0, 0); body.add(perSite, c);
         c.gridy = row; c.weighty = 1; c.fill = GridBagConstraints.BOTH; body.add(Box.createGlue(), c);
 
-        return stepPanel("URLs to scan", "Define the URLs to scan. Open Suite will begin crawling from these URLs.", clear(Ui.scrollPlain(body)));
+        return stepPanel("URLs to scan", "Define the URLs to scan. DineriSuite will begin crawling from these URLs.", clear(Ui.scrollPlain(body)));
     }
 
     /** A grid that takes the width of the scroll pane it sits in and scrolls only downwards. */

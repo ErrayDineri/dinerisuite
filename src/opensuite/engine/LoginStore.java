@@ -50,7 +50,7 @@ public final class LoginStore {
 
     private static void write(String label, Properties p) throws IOException {
         Files.createDirectories(dir());
-        try (var w = Files.newBufferedWriter(dir().resolve(safe(label) + ".txt"))) { p.store(w, "Open Suite application login"); }
+        try (var w = Files.newBufferedWriter(dir().resolve(safe(label) + ".txt"))) { p.store(w, "DineriSuite application login"); }
     }
 
     public static List<String> names() {

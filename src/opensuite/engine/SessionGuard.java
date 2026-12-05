@@ -199,7 +199,7 @@ public final class SessionGuard {
         if (auth.sessionMissing) {
             // Said as a failure, so it stands out in the log: the scan was meant to be logged in and is not.
             task.log("The scan could not use the browser's session: no session for this target was observed in proxy traffic. "
-                    + "The scan runs unauthenticated. For an authenticated scan, log in to the application in the Open Suite browser and start the scan again.");
+                    + "The scan runs unauthenticated. For an authenticated scan, log in to the application in the DineriSuite browser and start the scan again.");
             task.setSession("Not logged in: no browser session was found for this target");
         }
         for (String page : auth.avoid) task.log("Out of scope for this scan: " + page);

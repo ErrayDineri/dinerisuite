@@ -896,7 +896,7 @@ public final class ZapScanner {
 
     /** Count issues this task has reported, across every target. */
     static final String NO_BROWSER = "JavaScript-rendered pages were not crawled: the browser sandbox is not available on"
-            + " this system. To crawl them, enable \"Allow Open Suite's browser to run without a"
+            + " this system. To crawl them, enable \"Allow DineriSuite's browser to run without a"
             + " sandbox\" under Settings > Tools > Browser.";
     private boolean warnedNoBrowser;
 
@@ -927,7 +927,7 @@ public final class ZapScanner {
         // that was asked for, and the task says so where it cannot be missed.
         String chrome = opensuite.proxy.EmbeddedBrowser.findBinary(), driver = opensuite.proxy.EmbeddedBrowser.findDriver();
         if (chrome == null || driver == null) {
-            browserCrawlFailed(crawlTask, "Open Suite's browser is not installed.");
+            browserCrawlFailed(crawlTask, "DineriSuite's browser is not installed.");
             return;
         }
         try { api.setBrowserPaths(chrome, driver); } catch (Exception ignore) { /* the engine was told when it started */ }

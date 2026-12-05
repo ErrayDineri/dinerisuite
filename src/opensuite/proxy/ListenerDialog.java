@@ -34,7 +34,7 @@ final class ListenerDialog {
             r.addActionListener(e -> address.setEnabled(specific.isSelected()));
         }
 
-        JPanel binding = tab("These settings control how Open Suite binds the proxy listener.",
+        JPanel binding = tab("These settings control how DineriSuite binds the proxy listener.",
                 Ui.form("Bind to port:", Ui.natural(port),
                         "Bind to address:", Ui.natural(loopback),
                         "", Ui.natural(all),
@@ -58,7 +58,7 @@ final class ListenerDialog {
         addLeft(handlingBody, note);
         addLeft(handlingBody, Box.createVerticalStrut(6));
         addLeft(handlingBody, invisible);
-        JPanel handling = tab("These settings control whether Open Suite redirects requests received "
+        JPanel handling = tab("These settings control whether DineriSuite redirects requests received "
                 + "by this listener.", handlingBody);
 
         // ---- Certificate ---------------------------------------------------

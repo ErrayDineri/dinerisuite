@@ -45,7 +45,7 @@ public final class ReportWizard extends JDialog {
     private final List<Boolean> typeOn = new ArrayList<>();
     private final JCheckBox falsePositives = Ui.check("Include false positives", false);
     // File and structure
-    private final JTextField file = Ui.field(""), title = Ui.field("Open Suite Scanner Report");
+    private final JTextField file = Ui.field(""), title = Ui.field("DineriSuite Scanner Report");
     private final JComboBox<String> organise = new JComboBox<>(new String[]{"By type", "By severity", "By URL"});
     private final JComboBox<String> levels = new JComboBox<>(new String[]{"1", "2", "None"});
     private final JCheckBox summaryTable = Ui.check("Summary table", true), summaryChart = Ui.check("Summary bar chart", true);
@@ -202,7 +202,7 @@ public final class ReportWizard extends JDialog {
         o.types = new java.util.HashSet<>();
         for (int i = 0; i < typeNames.size(); i++) if (typeOn.get(i)) o.types.add(typeNames.get(i));
         o.falsePositives = falsePositives.isSelected();
-        o.title = title.getText().isBlank() ? "Open Suite Scanner Report" : title.getText().trim();
+        o.title = title.getText().isBlank() ? "DineriSuite Scanner Report" : title.getText().trim();
         o.organise = Report.Organise.values()[organise.getSelectedIndex()];
         o.contentsLevels = levels.getSelectedIndex() == 2 ? 0 : levels.getSelectedIndex() + 1;
         o.summaryTable = summaryTable.isSelected();

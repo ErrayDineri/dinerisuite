@@ -78,7 +78,7 @@ public final class Unbuilt {
     public static String markdown() {
         StringBuilder b = new StringBuilder();
         b.append("# Roadmap\n\n");
-        b.append("Open Suite is developed in the open. Each feature below is present in the interface ")
+        b.append("DineriSuite is developed in the open. Each feature below is present in the interface ")
          .append("but not yet implemented. To implement one, open a pull request on ")
          .append("[the main project](").append(PROJECT_URL).append("). Accepted work is ")
          .append("merged with full credit. To discuss a feature or request prioritisation, ")
@@ -108,7 +108,7 @@ public final class Unbuilt {
 
     /** The clipboard payload: the lines a developer needs to find and build the feature. */
     private String prompt() {
-        return "Open Suite (Java/Swing security testing suite, OWASP ZAP engine).\n"
+        return "DineriSuite (Java/Swing security testing suite, OWASP ZAP engine).\n"
              + "Implement: " + location + "  [" + code + "].\n"
              + "Currently a UI placeholder, not wired to the engine.";
     }
@@ -188,11 +188,11 @@ public final class Unbuilt {
         // Sized by rows and columns so its preferred height is honest: a wrapping
         // text area otherwise reports a single line and gets clipped when packed.
         JTextArea note = new JTextArea(
-            "This feature is on the Open Suite roadmap and has not been implemented "
-          + "yet. Open Suite is free and open source, built by its community. "
+            "This feature is on the DineriSuite roadmap and has not been implemented "
+          + "yet. DineriSuite is free and open source, built by its community. "
           + "Contributions are welcome: implement it and open a pull request on the "
           + "main project, where it will be reviewed and merged with full credit as an "
-          + "Open Suite contributor. To discuss it or request prioritisation, "
+          + "DineriSuite contributor. To discuss it or request prioritisation, "
           + "open an issue on the project.", 5, 56);
         note.setFont(Ui.PLAIN);
         note.setEditable(false);
@@ -251,7 +251,7 @@ public final class Unbuilt {
             t.setRepeats(false);
             t.start();
         });
-        JButton github = Ui.button("Open project on GitHub", "open the Open Suite project page");
+        JButton github = Ui.button("Open project on GitHub", "open the DineriSuite project page");
         github.addActionListener(e -> openProject(near));
 
         JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));

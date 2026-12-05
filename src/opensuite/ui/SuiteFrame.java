@@ -269,8 +269,8 @@ public class SuiteFrame extends JFrame implements ToolHost {
         if (m.whole() && m.machine() > 0) {
             memoryLabel.setText("Memory: " + memory(m.total()) + " of " + memory(m.machine()));
             memoryMeter.setFraction((double) m.total() / m.machine());
-            tip = "<html>Memory in use by Open Suite and everything it runs: " + memory(m.total())
-                    + "<br>Open Suite: " + memory(m.app())
+            tip = "<html>Memory in use by DineriSuite and everything it runs: " + memory(m.total())
+                    + "<br>DineriSuite: " + memory(m.app())
                     + "<br>Scan engine: " + memory(m.engine())
                     + "<br>Browsers and other programs it started: " + memory(m.others())
                     + (m.data() > 0 ? "<br>Scan data held in memory: " + memory(m.data()) : "")
@@ -279,7 +279,7 @@ public class SuiteFrame extends JFrame implements ToolHost {
             long max = Runtime.getRuntime().maxMemory();
             memoryLabel.setText("Memory: " + memory(m.total()) + " of " + memory(max));
             memoryMeter.setFraction(max <= 0 ? 0 : (double) m.total() / max);
-            tip = "Memory in use by Open Suite itself. The scan engine and browsers it starts are not counted on this system.";
+            tip = "Memory in use by DineriSuite itself. The scan engine and browsers it starts are not counted on this system.";
         }
         memoryLabel.setToolTipText(tip);
         memoryMeter.setToolTipText(tip);
@@ -428,7 +428,7 @@ public class SuiteFrame extends JFrame implements ToolHost {
         menuBar.removeAll();
 
         // The reference's entries in the reference's order; what only Open Suite has comes after them.
-        JMenu suite = new JMenu("Open Suite");
+        JMenu suite = new JMenu("DineriSuite");
         suite.setFont(Ui.PLAIN);
         addItem(suite, "Search", e -> new SearchWindow(ctx).setVisible(true));
         suite.addSeparator();
@@ -501,15 +501,15 @@ public class SuiteFrame extends JFrame implements ToolHost {
 
         JMenu help = new JMenu("Help");
         help.setFont(Ui.PLAIN);
-        addItem(help, "Open Suite documentation", e -> AboutDialog.open(Unbuilt.PROJECT_URL + "#readme"));
+        addItem(help, "DineriSuite documentation", e -> AboutDialog.open(Unbuilt.PROJECT_URL + "#readme"));
         addItem(help, "Getting started", e -> showProxyHelp());
-        addItem(help, "Using Open Suite", e -> selectTool("discover"));
+        addItem(help, "Using DineriSuite", e -> selectTool("discover"));
         help.addSeparator();
         addItem(help, "Support Center", e -> AboutDialog.open(Unbuilt.PROJECT_URL + "/issues"));
         addItem(help, "Release notes", e -> AboutDialog.open(Unbuilt.PROJECT_URL + "/releases"));
         addItem(help, "Report bug", e -> AboutDialog.open(Unbuilt.PROJECT_URL + "/issues/new"));
         addItem(help, "Diagnostics", e -> HelpActions.showDiagnostics(this));
-        addItem(help, "Health check for Open Suite's browser", e -> {
+        addItem(help, "Health check for DineriSuite's browser", e -> {
             opensuite.proxy.ProxyServer server = null;
             for (ToolModule m : modules) if (m instanceof opensuite.proxy.ProxyTool p) { server = p.server(); break; }
             HelpActions.showBrowserHealth(this, server != null && server.anyRunning(), server != null && server.ca() != null);
@@ -517,7 +517,7 @@ public class SuiteFrame extends JFrame implements ToolHost {
         help.addSeparator();
         addItem(help, "About", e -> AboutDialog.show(this));
         addItem(help, "Check for updates", e -> AboutDialog.open(Unbuilt.PROJECT_URL + "/releases/latest"));
-        addItem(help, "Clean Open Suite from computer", e -> HelpActions.cleanFromComputer(this, ctx));
+        addItem(help, "Clean DineriSuite from computer", e -> HelpActions.cleanFromComputer(this, ctx));
         menuBar.add(help);
     }
 
@@ -526,7 +526,7 @@ public class SuiteFrame extends JFrame implements ToolHost {
         java.io.File current = ctx.projectFile();
         if (current == null) {
             JOptionPane.showMessageDialog(this,
-                    "This session has not been saved as a project. Use Open Suite > save state "
+                    "This session has not been saved as a project. Use DineriSuite > save state "
                     + "to save it to a file, then rename it.", "Rename project", JOptionPane.INFORMATION_MESSAGE);
             return;
         }

@@ -33,7 +33,7 @@ public final class BrowserSetup {
     private static void fetchThenOpen(Component parent, SuiteContext ctx, ProxyServer server) {
         Window owner = parent instanceof Window w ? w : SwingUtilities.getWindowAncestor(parent);
         fetchThen(owner, ctx, "Open browser",
-                "Open Suite's browser is not installed.\nDownload it now? The download is about 250 MB and is required only once.", () -> {
+                "DineriSuite's browser is not installed.\nDownload it now? The download is about 250 MB and is required only once.", () -> {
             String err = EmbeddedBrowser.launch(server, "http://opensuite/", ctx.settings().getBool(BrowserFlags.RELAX_KEY, true));
             if (err != null) JOptionPane.showMessageDialog(owner, err, "Open browser", JOptionPane.WARNING_MESSAGE);
         });
@@ -49,12 +49,12 @@ public final class BrowserSetup {
     public static boolean readyOrFetch(Window owner, SuiteContext ctx, Runnable startScan) {
         if (EmbeddedBrowser.readyForScans()) return true;
         if (!BrowserInstaller.supported()) {
-            JOptionPane.showMessageDialog(owner, "The scan needs Open Suite's browser, which supports " + BrowserInstaller.PLATFORMS + " only.",
+            JOptionPane.showMessageDialog(owner, "The scan needs DineriSuite's browser, which supports " + BrowserInstaller.PLATFORMS + " only.",
                     "New scan", JOptionPane.WARNING_MESSAGE);
             return false;
         }
         fetchThen(owner, ctx, "New scan",
-                "The scan needs Open Suite's browser, which is not installed.\nDownload it now? The download is about 250 MB and is required only once.",
+                "The scan needs DineriSuite's browser, which is not installed.\nDownload it now? The download is about 250 MB and is required only once.",
                 startScan);
         return false;
     }
@@ -118,7 +118,7 @@ public final class BrowserSetup {
                     return;
                 }
                 ctx.setBrowserBinary(EmbeddedBrowser.findBinary());
-                ctx.alert("proxy", "downloaded Open Suite's browser");
+                ctx.alert("proxy", "downloaded DineriSuite's browser");
                 then.run();
             });
         }, "browser-download");

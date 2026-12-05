@@ -73,7 +73,7 @@ public class SuiteOptionsPanel extends JPanel {
                 themeNote);
 
         JTextArea about = Ui.note(
-            "Open Suite is an HTTP interception and testing suite.\n\n" +
+            "DineriSuite is an HTTP interception and testing suite.\n\n" +
             "To use the proxy: set your browser to use 127.0.0.1 port " + opensuite.proxy.ProxyListener.DEFAULT_PORT + " for HTTP and HTTPS, "
             + "then browse to http://opensuite/ and install the certificate authority so that "
             + "TLS traffic can be inspected.");

@@ -141,7 +141,7 @@ public final class ToolIntro extends JPanel {
             g2.setColor(Theme.TAB_TEXT_ON);
             g2.setFont(Ui.PLAIN.deriveFont(f(22f)));
             g2.drawString("To get started, send a request to " + tool, x, y + px(16));
-            g2.drawString("from anywhere in Open Suite.", x, y + px(47));
+            g2.drawString("from anywhere in DineriSuite.", x, y + px(47));
 
             // A list of requests, as a history table has them.
             int top = y + px(85);

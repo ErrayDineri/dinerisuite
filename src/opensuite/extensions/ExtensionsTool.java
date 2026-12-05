@@ -47,10 +47,10 @@ public class ExtensionsTool implements ToolModule {
                 new Tab("Script library", new ScriptLibraryPanel(
                         null,
                         "Script library",
-                        "Scripts are small pieces of Java that run from tools across Open Suite to carry out a range of tasks: "
+                        "Scripts are small pieces of Java that run from tools across DineriSuite to carry out a range of tasks: "
                       + "filters, custom actions, custom columns and scan checks. Use the library to manage your scripts in one "
                       + "place, then load them directly in compatible tools when needed.",
-                        "Customize Open Suite with Java-based scripts",
+                        "Customize DineriSuite with Java-based scripts",
                         "To get started, create or import a new script. Looking for ideas? Use a built-in template to create "
                       + "your script or browse the project's GitHub repository for ready-to-use scripts.")),
                 new Tab("Extensions settings", settings),

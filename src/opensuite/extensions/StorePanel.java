@@ -293,21 +293,21 @@ public final class StorePanel extends JPanel {
      * it has for ZAP's own window have nowhere to appear.
      */
     private String inSuite(Catalogue.Entry x) {
-        String rest = "Anything it adds to ZAP's own window, such as menus, tools or settings pages, does not appear in Open Suite.";
+        String rest = "Anything it adds to ZAP's own window, such as menus, tools or settings pages, does not appear in DineriSuite.";
         int[] checks = installed.contains(x.id()) ? opensuite.engine.ZapEngine.addonChecks(x.id()) : null;
-        if (checks == null) return "In Open Suite, an add-on works inside the scan engine: any scan checks it brings run in your scans, "
+        if (checks == null) return "In DineriSuite, an add-on works inside the scan engine: any scan checks it brings run in your scans, "
                 + "and are listed under Settings > Scanner. " + rest;
-        if (checks[0] + checks[1] == 0) return "In Open Suite: it brings no scan checks of its own; other add-ons may use it. " + rest;
+        if (checks[0] + checks[1] == 0) return "In DineriSuite: it brings no scan checks of its own; other add-ons may use it. " + rest;
         List<String> parts = new ArrayList<>();
         if (checks[0] > 0) parts.add(checks[0] + (checks[0] == 1 ? " active scan check, listed under Settings > Scanner > active policy" : " active scan checks, listed under Settings > Scanner > active policy"));
         if (checks[1] > 0) parts.add(checks[1] + (checks[1] == 1 ? " passive scan check, listed under Settings > Scanner > passive" : " passive scan checks, listed under Settings > Scanner > passive"));
-        return "In Open Suite: it adds " + String.join(", and ", parts) + ". They run in your scans. " + rest;
+        return "In DineriSuite: it adds " + String.join(", and ", parts) + ". They run in your scans. " + rest;
     }
 
     /** A running engine keeps the add-ons it started with. */
     private static String whenUsed() {
         opensuite.engine.ZapEngine engine = opensuite.engine.ZapEngine.shared();
-        return engine != null && engine.running() ? " The engine is running, so this takes effect when Open Suite is next started." : "";
+        return engine != null && engine.running() ? " The engine is running, so this takes effect when DineriSuite is next started." : "";
     }
 
     private void refresh() {

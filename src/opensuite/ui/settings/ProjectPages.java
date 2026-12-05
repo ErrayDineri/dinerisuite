@@ -96,7 +96,7 @@ public final class ProjectPages {
         int labelColumn = Ui.column(142, Ui.PLAIN, "Polling location (optional):");
         for (JLabel l : labels) l.setPreferredSize(new Dimension(labelColumn, Ui.tall(18)));
         JPanel block = p.block("Collaborator server", SettingsPage.Kind.BOTH,
-                "The Collaborator server is an external service that Open Suite can use to help discover many kinds of vulnerabilities, by capturing "
+                "The Collaborator server is an external service that DineriSuite can use to help discover many kinds of vulnerabilities, by capturing "
               + "the out-of-band interactions (DNS, HTTP, SMTP) that a target makes with hostnames injected by the scanner. You can use the default "
               + "public server, or deploy your own instance and use that.",
                 () -> { useDefault.setSelected(true); server.setText(""); polling.setText(""); token.setText(""); s.setBool("oast.pollHttp", false); },
@@ -202,7 +202,7 @@ public final class ProjectPages {
         JTextField mins = SettingsPage.number(s, "backup.minutes", 30, 5);
         JCheckBox inScope = SettingsPage.check(s, "backup.inScopeOnly", false, "Include in-scope items only");
         JCheckBox progress = SettingsPage.check(s, "backup.progress", false, "Show progress dialog during backups");
-        JCheckBox delete = SettingsPage.check(s, "backup.deleteOnExit", false, "Delete backup file on clean shutdown of Open Suite");
+        JCheckBox delete = SettingsPage.check(s, "backup.deleteOnExit", false, "Delete backup file on clean shutdown of DineriSuite");
         Ui.sized(mins, 54);
         auto.setBorder(Ui.pad(0, 2, 0, 0));
         for (JCheckBox c : new JCheckBox[]{inScope, progress, delete}) c.setPreferredSize(new Dimension(c.getPreferredSize().width, 20));
@@ -213,8 +213,8 @@ public final class ProjectPages {
         }
         // The copy goes beside the project file, with .bak added to its name.
         JPanel block = p.block("Automatic backup [disk projects only]", SettingsPage.Kind.USER,
-                "Automatic project backup saves a copy of the Open Suite project file periodically in the background. Use these settings to "
-              + "configure automatic project backups in Open Suite.",
+                "Automatic project backup saves a copy of the DineriSuite project file periodically in the background. Use these settings to "
+              + "configure automatic project backups in DineriSuite.",
                 () -> SettingsPage.clearPrefix(s, "backup."),
                 Ui.vbox(SettingsPage.line(22, auto, 7, mins, 5, opensuite.ui.Sections.caption("minutes")), Box.createVerticalStrut(5 + Ui.fontGrowth()),
                         OptionsPage.indent(inScope, 19), Box.createVerticalStrut(5 + Ui.fontGrowth()), OptionsPage.indent(progress, 19),

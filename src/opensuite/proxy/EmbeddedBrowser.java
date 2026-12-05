@@ -384,9 +384,9 @@ public final class EmbeddedBrowser {
         if (exitCode == 0) return null;
         String text = said == null ? "" : said;
         if (refusesSandbox(text)) {
-            return "Open Suite's browser could not start because the system does not permit its sandbox.\n"
+            return "DineriSuite's browser could not start because the system does not permit its sandbox.\n"
                     + "Some Linux systems restrict the feature that the sandbox requires.\n\n"
-                    + "To run the browser, enable \"Allow Open Suite's browser to run without a sandbox\"\n"
+                    + "To run the browser, enable \"Allow DineriSuite's browser to run without a sandbox\"\n"
                     + "under Settings > Tools > Browser, or allow unprivileged user namespaces for it on this system.\n\n"
                     + "Without the sandbox, browsing hostile websites exposes the local host to greater risk.";
         }
@@ -395,7 +395,7 @@ public final class EmbeddedBrowser {
             String t = line.strip();
             if (!t.isEmpty() && !t.startsWith("#")) { first = t.length() > 300 ? t.substring(0, 300) : t; break; }
         }
-        return "Open Suite's browser exited during startup (exit code " + exitCode + ")."
+        return "DineriSuite's browser exited during startup (exit code " + exitCode + ")."
                 + (first.isEmpty() ? "" : "\n\n" + first);
     }
 

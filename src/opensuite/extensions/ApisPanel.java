@@ -47,7 +47,7 @@ public final class ApisPanel extends JPanel {
         JPanel head = new JPanel(new BorderLayout());
         head.setOpaque(false);
         JPanel titleCol = Ui.vbox(Ui.heading("Extender APIs"),
-                Ui.note("You can use the Extender APIs to create your own extensions to customize Open Suite's behavior."));
+                Ui.note("You can use the Extender APIs to create your own extensions to customize DineriSuite's behavior."));
         head.add(titleCol, BorderLayout.WEST);
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         right.setOpaque(false);

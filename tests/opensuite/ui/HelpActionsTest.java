@@ -19,7 +19,7 @@ public final class HelpActionsTest {
 
         Harness.test("diagnostics name the build, the runtime and the memory, and nothing about the user", () -> {
             String d = HelpActions.diagnostics();
-            Expect.isTrue(d.startsWith("Open Suite " + Main.VERSION), "build first: " + d);
+            Expect.isTrue(d.startsWith("DineriSuite " + Main.VERSION), "build first: " + d);
             Expect.isTrue(d.contains("Java: " + System.getProperty("java.version")), "java");
             Expect.isTrue(d.contains("MB limit"), "memory");
             Expect.isFalse(d.contains(System.getProperty("user.name") + "@"), "no account");

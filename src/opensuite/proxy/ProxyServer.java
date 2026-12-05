@@ -688,7 +688,7 @@ public class ProxyServer {
             if (slash >= 0) token = token.substring(0, slash);
             Staged s = showByToken.get(token);
             if (s == null) {
-                byte[] b = Bytes.bytes("<html><body><h2>Open Suite</h2>"
+                byte[] b = Bytes.bytes("<html><body><h2>DineriSuite</h2>"
                         + "<p>This response is no longer staged for viewing.</p></body></html>");
                 out.write(Bytes.bytes("HTTP/1.1 404 Not Found\r\nContent-Type: text/html; charset=utf-8\r\n"
                         + "Content-Length: " + b.length + "\r\nConnection: close\r\n\r\n"));
@@ -735,7 +735,7 @@ public class ProxyServer {
             // "Suppress error messages in browser": the connection is closed with nothing said.
             if (suppressErrors) return;
             try {
-                String body = "<html><body><h2>Open Suite proxy error</h2><p>"
+                String body = "<html><body><h2>DineriSuite proxy error</h2><p>"
                         + message.replace("<", "&lt;") + "</p></body></html>";
                 byte[] b = Bytes.bytes(body);
                 out.write(Bytes.bytes("HTTP/1.1 502 Bad Gateway\r\nContent-Type: text/html\r\n"

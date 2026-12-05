@@ -16,7 +16,7 @@ public class Main {
      * and reports "dev".
      */
     public static final String VERSION = buildVersion();
-    public static final String TITLE = "Open Suite " + VERSION;
+    public static final String TITLE = "DineriSuite " + VERSION;
 
     private static String buildVersion() {
         try {
@@ -39,7 +39,7 @@ public class Main {
 
     public static void main(String[] args) {
         // The name in the macOS menu bar, before anything starts the toolkit.
-        if (opensuite.core.Os.MAC) System.setProperty("apple.awt.application.name", "Open Suite");
+        if (opensuite.core.Os.MAC) System.setProperty("apple.awt.application.name", "DineriSuite");
         // Settings kept under the product's former name come across before anything reads one.
         opensuite.core.Migration.run();
         // Headless probe: print the scale this display should use and exit. The
@@ -200,7 +200,7 @@ public class Main {
                 return;
             }
             showMain.run();
-            ctx.alert("suite", "Open Suite " + VERSION + " started");
+            ctx.alert("suite", "DineriSuite " + VERSION + " started");
 
             // Resolve the chosen project now that the window and its tools
             // (whose listeners repopulate on restore) are live.

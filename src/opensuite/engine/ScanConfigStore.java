@@ -67,7 +67,7 @@ public final class ScanConfigStore {
         p.setProperty("delayMs", String.valueOf(c.delayMs()));
         p.setProperty("scanDurationMin", String.valueOf(c.scanDurationMin()));
         try (OutputStream out = Files.newOutputStream(dir().resolve(fileName(name)))) {
-            p.store(out, "Open Suite scan configuration");
+            p.store(out, "DineriSuite scan configuration");
         }
     }
 

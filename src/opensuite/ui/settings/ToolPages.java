@@ -34,7 +34,7 @@ public final class ToolPages {
         JButton clear = clearButton(s);
         Ui.sized(clear, 87);
         p.block("Browser data", SettingsPage.Kind.USER,
-                "Use this setting to control the storage of settings and history for Open Suite's browser. If you deselect this setting, you stop "
+                "Use this setting to control the storage of settings and history for DineriSuite's browser. If you deselect this setting, you stop "
               + "storing browser data, but any past data is retained.",
                 () -> { s.setBool("browser.storeData", true); s.set("browser.dataFolder", def); ((JTextField) data[0]).setText(def); },
                 SettingsPage.check(s, "browser.storeData", true, "Store browser data"),
@@ -42,19 +42,19 @@ public final class ToolPages {
                 opensuite.ui.Sections.caption("Browser data folder (we recommend using a dedicated folder)"),
                 SettingsPage.line(22, data[0], 5, data[1]),
                 opensuite.ui.Sections.gap(15),
-                opensuite.ui.Sections.text("Remove all files from the specified folder, including files that weren't created by Open Suite."),
+                opensuite.ui.Sections.text("Remove all files from the specified folder, including files that weren't created by DineriSuite."),
                 opensuite.ui.Sections.gap(5),
                 clear);
         JLabel note = opensuite.ui.Sections.caption("Note: Scanning hostile websites without the sandbox increases the risk of your local system being compromised");
         p.block("Browser running", SettingsPage.Kind.PROJECT,
-                "Use these settings to control whether Open Suite's browser can run without a sandbox or attempt to use the GPU.",
+                "Use these settings to control whether DineriSuite's browser can run without a sandbox or attempt to use the GPU.",
                 () -> { s.setBool("browser.noSandbox", false); s.setBool("browser.gpu", true); },
-                SettingsPage.check(s, "browser.noSandbox", false, "Allow Open Suite's browser to run without a sandbox"),
+                SettingsPage.check(s, "browser.noSandbox", false, "Allow DineriSuite's browser to run without a sandbox"),
                 OptionsPage.indent(note, 17),
                 opensuite.ui.Sections.gap(5),
                 SettingsPage.check(s, "browser.gpu", true, "Use the GPU"));
         p.block("Browser logging", SettingsPage.Kind.PROJECT,
-                "If this setting is selected then communication with Open Suite's browser is logged to the specified folder. A new pair of log "
+                "If this setting is selected then communication with DineriSuite's browser is logged to the specified folder. A new pair of log "
               + "files is started each time the browser is launched.",
                 () -> { s.setBool("browser.log", false); s.set("browser.logFolder", logDef); ((JTextField) log[0]).setText(logDef); },
                 SettingsPage.check(s, "browser.log", false, "Log browser communication"),

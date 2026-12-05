@@ -56,7 +56,7 @@ public final class EngineLogin {
         boolean noSandbox = settings != null && settings.getBool(opensuite.proxy.BrowserFlags.NO_SANDBOX, false);
         if (!noSandbox && !opensuite.proxy.EmbeddedBrowser.sandboxWorks())
             return Result.failed("the browser sandbox is not available on this system, so the login page cannot be opened. "
-                    + "Enable \"Allow Open Suite's browser to run without a sandbox\" under Settings > Tools > Browser, "
+                    + "Enable \"Allow DineriSuite's browser to run without a sandbox\" under Settings > Tools > Browser, "
                     + "or use the browser's session instead");
         Set<String> all = new LinkedHashSet<>(sites);
         HttpService page = loginUrl == null ? null : HttpService.parse(loginUrl);

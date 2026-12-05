@@ -104,5 +104,5 @@ mv -f dist/.opensuite-macos-arm64.dmg.new.dmg dist/opensuite-macos-arm64.dmg
 
 echo
 echo "Built dist/opensuite-macos-arm64.dmg ($(du -h dist/opensuite-macos-arm64.dmg | cut -f1)), version $TS"
-echo "Open it, drag Open Suite to Applications, and start it. The first start is"
+echo "Open it, drag DineriSuite to Applications, and start it. The first start is"
 echo "refused once: allow it under System Settings > Privacy & Security > Open Anyway."

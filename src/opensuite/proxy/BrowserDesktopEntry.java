@@ -33,8 +33,8 @@ final class BrowserDesktopEntry {
             [Desktop Entry]
             Type=Application
             Version=1.0
-            Name=Open Suite browser
-            Comment=The browser Open Suite opens, routed through its proxy
+            Name=DineriSuite browser
+            Comment=The browser DineriSuite opens, routed through its proxy
             Exec=true
             Icon=opensuite-browser
             Terminal=false

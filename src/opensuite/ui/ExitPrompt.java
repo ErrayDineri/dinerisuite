@@ -60,8 +60,8 @@ final class ExitPrompt extends JPanel {
         p.cancel.requestFocusInWindow();
     }
 
-    private final JButton cancel = Ui.button("Cancel", "Keep Open Suite open");
-    private final JButton exit = Ui.button("Exit", "Close Open Suite");
+    private final JButton cancel = Ui.button("Cancel", "Keep DineriSuite open");
+    private final JButton exit = Ui.button("Exit", "Close DineriSuite");
 
     private ExitPrompt(String risk) {
         super(new GridBagLayout());
@@ -72,7 +72,7 @@ final class ExitPrompt extends JPanel {
         addMouseWheelListener(e -> { });
         setFocusCycleRoot(true);
 
-        JLabel title = Ui.label("Exit Open Suite?");
+        JLabel title = Ui.label("Exit DineriSuite?");
         title.setFont(Ui.BOLD.deriveFont(Ui.BOLD.getSize2D() + 2f));
         JLabel what = Ui.label("<html><div style='width:" + Ui.em(300) + "px'>" + risk + "</div></html>");
         Theme.primary(exit);

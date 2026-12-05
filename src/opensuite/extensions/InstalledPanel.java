@@ -118,7 +118,7 @@ public final class InstalledPanel extends JPanel {
 
         // The heading with the help mark at the far right, then the one-line
         // description with the search box at its right.
-        JLabel blurb = Ui.label("Extensions let you customise Open Suite's behaviour using your own or third-party code.");
+        JLabel blurb = Ui.label("Extensions let you customise DineriSuite's behaviour using your own or third-party code.");
         blurb.setForeground(Theme.TEXT);
         JTextField find = Ui.searchField(18);
         javax.swing.table.TableRowSorter<DefaultTableModel> sorter = new javax.swing.table.TableRowSorter<>(model);
@@ -143,7 +143,7 @@ public final class InstalledPanel extends JPanel {
         help.setBorder(Ui.fontGrowth() > 0 ? Ui.pad(0, 0, 0, 1) : null);
         JPanel headRow = new JPanel(new BorderLayout());
         headRow.setOpaque(false);
-        JLabel title = Ui.heading("Open Suite extensions");
+        JLabel title = Ui.heading("DineriSuite extensions");
         title.setBorder(Ui.fontGrowth() > 0 ? Ui.pad(0, 0, 2, 0) : Ui.pad(1, 0, 1, 0));
         headRow.add(title, BorderLayout.WEST);
         headRow.add(help, BorderLayout.EAST);
@@ -233,9 +233,9 @@ public final class InstalledPanel extends JPanel {
     /** Ask before a jar is loaded: its code runs with the same access as Open Suite itself. */
     private boolean trusted(java.io.File jar) {
         int go = JOptionPane.showOptionDialog(SwingUtilities.getWindowAncestor(this),
-                "An extension runs with the same access as Open Suite itself: your files,\n"
+                "An extension runs with the same access as DineriSuite itself: your files,\n"
                 + "your network and everything in this project. It also loads again each\n"
-                + "time Open Suite starts, while its Auto-reload box is ticked.\n\n"
+                + "time DineriSuite starts, while its Auto-reload box is ticked.\n\n"
                 + "Load " + jar.getName() + " only if you trust where it came from.",
                 "Load extension", JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE, null,
                 new Object[]{ "Load", "Cancel" }, "Cancel");

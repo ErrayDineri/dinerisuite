@@ -146,7 +146,7 @@ public final class ProjectStore implements Closeable {
             ByteBuffer h = ByteBuffer.allocate(HEADER);
             readFully(h, 0);
             h.flip();
-            if (h.getInt() != MAGIC) throw new IOException("not an Open Suite project file");
+            if (h.getInt() != MAGIC) throw new IOException("not an DineriSuite project file");
             h.getInt();   // version, read forward-compatibly
             end = ch.size();   // real end set by scan(); until then, append after everything
         }

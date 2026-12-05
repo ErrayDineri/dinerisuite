@@ -17,7 +17,7 @@ public final class NetworkPages {
         Settings s = ctx.settings();
         SettingsPage p = new SettingsPage();
         p.block("Platform authentication", SettingsPage.Kind.BOTH,
-                "You can configure Open Suite to carry out platform authentication to destination web servers automatically (Basic, NTLM, Digest). Use these settings to manage your platform authentication credentials, per destination host.",
+                "You can configure DineriSuite to carry out platform authentication to destination web servers automatically (Basic, NTLM, Digest). Use these settings to manage your platform authentication credentials, per destination host.",
                 () -> { s.setBool("auth.platform", true); s.set("auth.platform.rows", ""); s.setBool("auth.prompt", false); },
                 SettingsPage.overrideRow(s, "auth.overrideProject"),
                 SettingsPage.check(s, "auth.platform", true, "Do platform authentication"),
@@ -35,7 +35,7 @@ public final class NetworkPages {
                 OptionsPage.fieldRow("Domain name resolution:", SettingsPage.number(s, "timeout.dns", 300, 6), ""),
                 OptionsPage.fieldRow("Failed domain name resolution:", SettingsPage.number(s, "timeout.dnsFailed", 60, 6), ""));
         p.block("Upstream proxy servers", SettingsPage.Kind.BOTH,
-                "Use these settings to control whether Open Suite sends outgoing requests to an upstream proxy server, or directly to the destination web server. "
+                "Use these settings to control whether DineriSuite sends outgoing requests to an upstream proxy server, or directly to the destination web server. "
               + "The first rule that matches each destination host is used. To send all traffic to a single proxy server, create a rule with * as the destination host.",
                 null,
                 SettingsPage.overrideRow(s, "upstream.overrideProject"),
@@ -66,7 +66,7 @@ public final class NetworkPages {
         Ui.sized(configure, 98);
         int in = 22 + 3 * Ui.fontGrowth();   // what belongs to the switch stands in from it
         p.block("SOCKS proxy", SettingsPage.Kind.BOTH,
-                "Use these settings to configure Open Suite to use a SOCKS proxy for all outgoing communications. This setting is applied at the TCP level, "
+                "Use these settings to configure DineriSuite to use a SOCKS proxy for all outgoing communications. This setting is applied at the TCP level, "
               + "and all outbound requests will be sent via this proxy. If you have configured rules for upstream HTTP proxy servers, then requests to "
               + "upstream proxies will be sent via the SOCKS proxy configured here.",
                 () -> SettingsPage.clearPrefix(s, "socks."),
@@ -153,7 +153,7 @@ public final class NetworkPages {
         JRadioButton[] r = SettingsPage.radios(s, "dns.mode", "system", new String[]{"system", "ipv4", "ipv6"},
                 "Use system's default behavior", "Prefer IPv4", "Prefer IPv6");
         p.block("Preferred IP version for DNS resolution", SettingsPage.Kind.PROJECT,
-                "Use this setting to choose how Open Suite prioritizes IP addresses during DNS lookups.",
+                "Use this setting to choose how DineriSuite prioritizes IP addresses during DNS lookups.",
                 () -> { s.set("dns.mode", "system"); r[0].setSelected(true); }, r[0], r[1], r[2]);
         p.block("Hostname resolution overrides", SettingsPage.Kind.PROJECT,
                 "Use these settings to specify mappings of hostnames to IP addresses.",
@@ -183,7 +183,7 @@ public final class NetworkPages {
         for (JRadioButton b : r) b.addItemListener(e -> showCustom.run());
         showCustom.run();
         p.block("TLS negotiation", SettingsPage.Kind.PROJECT,
-                "Use these settings to control the TLS protocols and ciphers that Open Suite uses when performing TLS negotiation with upstream "
+                "Use these settings to control the TLS protocols and ciphers that DineriSuite uses when performing TLS negotiation with upstream "
               + "servers. Use these settings with caution, as misconfiguration may break your outgoing TLS connections.",
                 () -> { SettingsPage.clearPrefix(s, "tls."); r[0].setSelected(true); },
                 opensuite.ui.Sections.caption("TLS trust"),
@@ -200,9 +200,9 @@ public final class NetworkPages {
                 .hide("File").hide("Password").size(672, 150).widths(48, 96, 36, 72, 119, 120, 119, 61);
         clientCerts.adder(() -> addClientCertificate(clientCerts));
         p.block("Client TLS certificates", SettingsPage.Kind.BOTH,
-                "Use these settings to configure the client TLS certificates that Open Suite will use when a destination host requests one. You can "
+                "Use these settings to configure the client TLS certificates that DineriSuite will use when a destination host requests one. You can "
               + "configure multiple certificates, and specify the hosts for which each certificate should be used. When a host requests a client "
-              + "TLS certificate, Open Suite uses the first certificate in the list whose host configuration matches the name of the host being contacted.",
+              + "TLS certificate, DineriSuite uses the first certificate in the list whose host configuration matches the name of the host being contacted.",
                 null,
                 SettingsPage.overrideRow(s, "tls.client.overrideProject"),
                 clientCerts);
@@ -346,7 +346,7 @@ public final class NetworkPages {
         Settings s = ctx.settings();
         SettingsPage p = new SettingsPage();
         p.block("Allowed redirect types", SettingsPage.Kind.PROJECT,
-                "Use these settings to control the redirection types that Open Suite uses in situations where it is configured to follow redirections.",
+                "Use these settings to control the redirection types that DineriSuite uses in situations where it is configured to follow redirections.",
                 () -> SettingsPage.clearPrefix(s, "http.redirect."),
                 opensuite.ui.Sections.text("When following redirections, understand the following types:"),
                 opensuite.ui.Sections.gap(5),
@@ -361,7 +361,7 @@ public final class NetworkPages {
         p.block("Streaming responses", SettingsPage.Kind.PROJECT,
                 "Use these settings to specify which URLs return \"streaming\" responses, which do not terminate.",
                 () -> { SettingsPage.clearPrefix(s, "http.streaming."); streaming.refresh(); },
-                opensuite.ui.Sections.text("Open Suite handles streaming responses differently depending on the tool:\n"
+                opensuite.ui.Sections.text("DineriSuite handles streaming responses differently depending on the tool:\n"
                         + "\u2022 Proxy passes these responses straight through to the client as data is received.\n"
                         + "\u2022 Repeater updates the response panel in real time as data is received. You can set a timeout under Tools > Repeater > Streaming responses timeout.\n"
                         + "\u2022 Other tools ignore streaming responses and close the connection.", 1),

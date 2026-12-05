@@ -1,9 +1,11 @@
 # Icon credits
 
-The Open Suite application icon (`icon/opensuite.svg`, the wordmark and the
+The DineriSuite application icon (`icon/opensuite.svg`, the wordmark and the
 rasterised copies under `src/opensuite/ui/icons/`) is the project's own drawing:
-a cloud in two tones, dark grey on the left and orange on the right. It is
-released under the same licence as the rest of the project.
+a king of diamonds, a pink diamond with a white K under a cyan crown, on a dark
+navy tile. It is released under the same licence as the rest of the project.
+DineriSuite is based on Open Suite (https://github.com/scottsturrock/open-suite),
+whose own icon was a two-tone cloud.
 
 # Bundled tools
 

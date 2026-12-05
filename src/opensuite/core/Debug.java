@@ -61,7 +61,7 @@ public final class Debug {
 
         log("debug logging enabled");
         if (logPath != null) log("log file: " + logPath);
-        log("Open Suite " + opensuite.ui.Main.VERSION
+        log("DineriSuite " + opensuite.ui.Main.VERSION
                 + " | java " + System.getProperty("java.version")
                 + " | " + System.getProperty("os.name") + " " + System.getProperty("os.version")
                 + " | scale uiScale=" + System.getProperty("sun.java2d.uiScale", "?")

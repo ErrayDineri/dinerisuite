@@ -77,11 +77,11 @@ public final class ExtensionLoader {
     public interface Listener { void changed(); }
 
     static final String UNLOADING = "Unloading...", NOT_LOADED = "Not loaded", LOADED = "Loaded", LOADING = "Loading...";
-    static final String WONT_UNLOAD = "Its thread is still running, so its classes stay loaded until Open Suite is restarted. Nothing more is sent to it.";
+    static final String WONT_UNLOAD = "Its thread is still running, so its classes stay loaded until DineriSuite is restarted. Nothing more is sent to it.";
     /** Settings > Extensions > Startup behavior: load the listed extensions again as the suite starts. */
     public static final String RELOAD_ON_STARTUP = "ext.reloadOnStartup";
     /** The first line of the list file. */
-    private static final String LIST_HEADER = "# Open Suite extensions: type, file, auto-reload. Written by Extensions > Installed; edit it only while the suite is closed.";
+    private static final String LIST_HEADER = "# DineriSuite extensions: type, file, auto-reload. Written by Extensions > Installed; edit it only while the suite is closed.";
 
     private final SuiteContext ctx;
     private final ToolHost host;
@@ -167,7 +167,7 @@ public final class ExtensionLoader {
             if (x.module != null || LOADING.equals(x.status)) return;
             // A thread that would not stop still holds the previous copy; a second would only add to it.
             if (x.thread != null) {
-                x.note = "Its earlier copy is still running, so it cannot be loaded again until Open Suite is restarted.";
+                x.note = "Its earlier copy is still running, so it cannot be loaded again until DineriSuite is restarted.";
                 changed();
                 return;
             }

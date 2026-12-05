@@ -71,7 +71,7 @@ public final class FreezeWatch {
     static String report(Map<Thread, StackTraceElement[]> threads, long stuckForMs) {
         StringBuilder sb = new StringBuilder();
         sb.append("The window was unresponsive for ").append(stuckForMs / 1000).append(" seconds or more.\n");
-        sb.append("Open Suite ").append(version()).append(", Java ").append(System.getProperty("java.version")).append("\n\n");
+        sb.append("DineriSuite ").append(version()).append(", Java ").append(System.getProperty("java.version")).append("\n\n");
         Map<String, Map.Entry<Thread, StackTraceElement[]>> byName = new TreeMap<>();
         for (Map.Entry<Thread, StackTraceElement[]> e : threads.entrySet())
             byName.put((e.getKey().getName().startsWith("AWT-EventQueue") ? "0 " : "1 ") + e.getKey().getName() + " #" + e.getKey().getId(), e);
