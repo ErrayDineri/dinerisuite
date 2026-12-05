@@ -956,7 +956,7 @@ public class MessageEditor extends JPanel {
 
     /** The parts of the message a finding points at: marked in their own colour, apart from the search box. */
     private List<String> marks = List.of();
-    private static final Color MARK = new Color(0xEC, 0x67, 0x3A, 120);
+    private static final Color MARK = new Color(0xC5, 0x27, 0x63, 120);
 
     /**
      * Mark the given pieces of text wherever they occur (a finding's evidence,

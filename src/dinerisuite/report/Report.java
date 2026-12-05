@@ -79,12 +79,8 @@ public final class Report {
     }
 
     /** The DineriSuite mark, drawn in the page itself so the report stays one file. */
-    private static final String LOGO = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"20 80 360 240\" width=\"54\" height=\"36\" aria-hidden=\"true\">"
-            + "<defs><g id=\"osc\" transform=\"translate(0 2.5)\"><circle cx=\"92\" cy=\"248\" r=\"62\"/><circle cx=\"142\" cy=\"190\" r=\"58\"/>"
-            + "<circle cx=\"211\" cy=\"180\" r=\"95\"/><circle cx=\"300\" cy=\"241\" r=\"69\"/><rect x=\"92\" y=\"200\" width=\"208\" height=\"110\"/></g>"
-            + "<clipPath id=\"osl\"><rect x=\"0\" y=\"0\" width=\"140\" height=\"400\"/></clipPath>"
-            + "<clipPath id=\"osr\"><rect x=\"152\" y=\"0\" width=\"248\" height=\"400\"/></clipPath></defs>"
-            + "<use href=\"#osc\" fill=\"#414143\" clip-path=\"url(#osl)\"/><use href=\"#osc\" fill=\"#EC673A\" clip-path=\"url(#osr)\"/></svg>";
+    private static final String LOGO = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 400 400\" width=\"40\" height=\"40\" aria-hidden=\"true\">"
+            + "<rect x=\"12\" y=\"12\" width=\"376\" height=\"376\" rx=\"84\" fill=\"#121624\" stroke=\"#00E5FF\" stroke-opacity=\"0.35\" stroke-width=\"6\"/> <path d=\"M126 122 L118 52 L162 86 L200 36 L238 86 L282 52 L274 122 Z\" fill=\"#00E5FF\"/> <circle cx=\"118\" cy=\"50\" r=\"11\" fill=\"#00E5FF\"/> <circle cx=\"200\" cy=\"34\" r=\"12\" fill=\"#00E5FF\"/> <circle cx=\"282\" cy=\"50\" r=\"11\" fill=\"#00E5FF\"/> <path d=\"M200 112 Q252 192 314 246 Q252 300 200 380 Q148 300 86 246 Q148 192 200 112 Z\" fill=\"#C52763\"/> <path d=\"M200 112 Q148 192 86 246 L200 246 Z\" fill=\"#E0468A\"/> <path d=\"M168 196 H194 V238 L230 196 H262 L220 244 L264 298 H232 L202 258 L194 267 V298 H168 Z\" fill=\"#FFFFFF\"/></svg>";
 
     public static String html(List<Issue> all, Options o) {
         List<Issue> issues = chosen(all, o);
@@ -95,11 +91,11 @@ public final class Report {
         b.append("<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">\n<title>").append(esc(o.title)).append("</title>\n<style>\n")
          .append("body{font:14px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1c2733;margin:0;background:#fff}\n")
          .append(".page{max-width:1100px;margin:0 auto;padding:10px 40px 60px}\n")
-         .append(".top{text-align:center;padding:34px 0 22px;border-bottom:2px solid #EC673A}\n")
-         .append(".brand{display:inline-flex;align-items:center;gap:10px;font-size:30px;font-weight:700;letter-spacing:-.5px;color:#414143}.brand span{color:#EC673A}\n")
-         .append(".top h1{margin:14px 0 0;font-size:24px;color:#414143}.top p{margin:6px 0 0;color:#5b6877}\n")
+         .append(".top{text-align:center;padding:34px 0 22px;border-bottom:2px solid #C52763}\n")
+         .append(".brand{display:inline-flex;align-items:center;gap:10px;font-size:30px;font-weight:700;letter-spacing:-.5px;color:#121624}.brand span{color:#C52763}\n")
+         .append(".top h1{margin:14px 0 0;font-size:24px;color:#121624}.top p{margin:6px 0 0;color:#5b6877}\n")
          .append("table.m,table.chart{margin:14px auto}\n")
-         .append("h1.s{font-size:22px;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid #dde3ea;color:#414143}\n")
+         .append("h1.s{font-size:22px;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid #dde3ea;color:#121624}\n")
          .append("h2{font-size:19px;margin:30px 0 8px}h3{font-size:16px;margin:24px 0 6px}h4{font-size:14px;margin:18px 0 6px;color:#0B0B1E}\n")
          .append("table.m{border-collapse:collapse}table.m th,table.m td{padding:6px 14px;text-align:center;border:1px solid #dde3ea}table.m th{background:#f3f5f8;font-weight:600}\n")
          .append("table.m td.l,table.m th.l{text-align:left}\n")
@@ -109,9 +105,9 @@ public final class Report {
          .append("ul.toc{list-style:none;padding-left:0}ul.toc ul{list-style:none;padding-left:22px}ul.toc a{color:#1c2733;text-decoration:none}ul.toc a:hover{text-decoration:underline}\n")
          .append("pre{background:#f6f8fa;border:1px solid #dde3ea;padding:10px;overflow:auto;white-space:pre-wrap;word-break:break-all;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace}\n")
          .append("mark{background:#FFD9A8;color:inherit;padding:1px 0}.snip{color:#8a94a0}.rule{border-top:1px solid #dde3ea;margin:30px 0 0}\n")
-         .append(".nav{font-size:12px;float:right}.nav a{color:#EC673A;margin-left:10px}a{color:#D2562A}\n")
+         .append(".nav{font-size:12px;float:right}.nav a{color:#C52763;margin-left:10px}a{color:#A81F52}\n")
          .append("</style></head><body>\n")
-         .append("<div class=\"page\">\n<div class=\"top\"><div class=\"brand\">").append(LOGO).append("<div>Open <span>Suite</span></div></div><h1>")
+         .append("<div class=\"page\">\n<div class=\"top\"><div class=\"brand\">").append(LOGO).append("<div>Dineri<span>Suite</span></div></div><h1>")
          .append(esc(o.title)).append("</h1><p>Generated ")
          .append(esc(new java.text.SimpleDateFormat("d MMMM yyyy, HH:mm").format(new java.util.Date())))
          .append(" &middot; ").append(issues.size()).append(issues.size() == 1 ? " issue" : " issues").append("</p></div>\n");

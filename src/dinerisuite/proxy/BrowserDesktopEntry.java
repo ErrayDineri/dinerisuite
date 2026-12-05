@@ -27,7 +27,7 @@ final class BrowserDesktopEntry {
     static final String WM_CLASS = "dinerisuite-browser";
 
     private static final int[] SIZES = {16, 22, 24, 32, 48, 64, 128, 256};
-    private static final Color ORANGE = new Color(0xDB, 0x61, 0x2F);
+    private static final Color BRAND = new Color(0xC5, 0x27, 0x63);
 
     private static final String ENTRY = """
             [Desktop Entry]
@@ -100,7 +100,7 @@ final class BrowserDesktopEntry {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
         float u = size / 32f;                 // design unit: the icon is laid out on a 32 grid
-        g.setColor(ORANGE);
+        g.setColor(BRAND);
         g.fill(new Ellipse2D.Float(1 * u, 1 * u, 30 * u, 30 * u));
         g.setColor(Color.WHITE);
         g.setStroke(new BasicStroke(Math.max(1f, 2.2f * u), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));

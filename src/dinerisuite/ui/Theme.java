@@ -12,7 +12,7 @@ import java.awt.*;
 import java.awt.event.InputEvent;
 
 /**
- * The suite's visual theme: a flat interface, light or dark, with one orange accent,
+ * The suite's visual theme: a flat interface, light or dark, with one pink accent,
  * or the desktop's own colours (the "system" theme, see {@link DesktopColors}).
  *
  * <p>Everything here is plain Swing. The cross-platform look and feel is the
@@ -43,10 +43,10 @@ public final class Theme {
     public static Color BORDER     = new Color(0xDF, 0xDF, 0xDF);
     public static Color TEXT       = new Color(0x2B, 0x2B, 0x2B);
     public static Color MUTED      = new Color(0x6B, 0x6B, 0x6B);
-    /** The accent: orange, used on primary buttons and the active tab. */
-    public static Color ACCENT       = new Color(0xDB, 0x61, 0x2F);
-    public static Color ACCENT_DARK  = new Color(0xC0, 0x4E, 0x20);
-    /** Row selection: a light blue selection that stays legible against the orange accent. */
+    /** The accent: the brand pink, used on primary buttons and the active tab. */
+    public static Color ACCENT       = new Color(0xC5, 0x27, 0x63);
+    public static Color ACCENT_DARK  = new Color(0xA8, 0x1F, 0x52);
+    /** Row selection: a light blue selection that stays legible against the pink accent. */
     public static Color ACCENT_LIGHT = new Color(0xCA, 0xDA, 0xF0);
     /**
      * The colour of switched-on controls: check marks, radio dots, toggles,
@@ -202,7 +202,7 @@ public final class Theme {
         dark = darkMode;
         if (darkMode) {
             // Neutral dark greys, cards a step lighter than the page, and the
-            // same orange accent as the light theme, so the brand reads the
+            // same pink accent as the light theme, so the brand reads the
             // same in both.
             BG           = new Color(0x25, 0x25, 0x25);
             CONTENT      = new Color(0x25, 0x25, 0x25);
@@ -213,8 +213,8 @@ public final class Theme {
             BORDER       = new Color(0x40, 0x40, 0x40);
             TEXT         = new Color(0xDE, 0xDE, 0xDE);
             MUTED        = new Color(0x9C, 0x9C, 0x9C);
-            ACCENT       = new Color(0xDB, 0x61, 0x2F);
-            ACCENT_DARK  = new Color(0xC0, 0x4E, 0x20);
+            ACCENT       = new Color(0xC5, 0x27, 0x63);
+            ACCENT_DARK  = new Color(0xA8, 0x1F, 0x52);
             ACCENT_LIGHT = new Color(0x2F, 0x3E, 0x55);
             ACCENT_FAINT = new Color(0x2B, 0x2B, 0x2B);
             CARD         = new Color(0x30, 0x30, 0x30);
@@ -250,8 +250,8 @@ public final class Theme {
             BORDER       = new Color(0xDF, 0xDF, 0xDF);
             TEXT         = new Color(0x2B, 0x2B, 0x2B);
             MUTED        = new Color(0x6B, 0x6B, 0x6B);
-            ACCENT       = new Color(0xDB, 0x61, 0x2F);
-            ACCENT_DARK  = new Color(0xC0, 0x4E, 0x20);
+            ACCENT       = new Color(0xC5, 0x27, 0x63);
+            ACCENT_DARK  = new Color(0xA8, 0x1F, 0x52);
             ACCENT_LIGHT = new Color(0xCA, 0xDA, 0xF0);
             ACCENT_FAINT = new Color(0xFA, 0xFA, 0xFA);
             CARD         = new Color(0xFF, 0xFF, 0xFF);

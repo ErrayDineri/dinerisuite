@@ -153,8 +153,8 @@ public class FileChooser extends JFileChooser {
         filterSide.add(glass); filterSide.add(narrow);
 
         // The suite's own mark, over the places column, so the window is plainly DineriSuite's.
-        String ink = String.format("#%06x", Theme.TEXT.getRGB() & 0xFFFFFF), orange = String.format("#%06x", Theme.ACCENT.getRGB() & 0xFFFFFF);
-        JLabel brand = new JLabel("<html><span style='color:" + ink + "'>Open</span> <span style='color:" + orange + "'>Suite</span></html>",
+        String ink = String.format("#%06x", Theme.TEXT.getRGB() & 0xFFFFFF), accent = String.format("#%06x", Theme.ACCENT.getRGB() & 0xFFFFFF);
+        JLabel brand = new JLabel("<html><span style='color:" + ink + "'>Dineri</span><span style='color:" + accent + "'>Suite</span></html>",
                 AppIcon.icon(22), SwingConstants.LEFT);
         brand.setFont(Ui.BOLD.deriveFont(Ui.BOLD.getSize2D() + 3f));
         brand.setIconTextGap(7);

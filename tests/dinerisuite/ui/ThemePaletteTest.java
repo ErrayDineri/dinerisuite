@@ -83,7 +83,7 @@ public final class ThemePaletteTest {
             Expect.equal(hex(Theme.CONTROL), "#26639C", "the control blue");
             Expect.equal(hex(Theme.CONTROL_TINT), "#EAEFF5", "the selection tint");
             Expect.equal(hex(Theme.SEGMENT_OFF), "#DFDFDF", "the unselected segment");
-            Expect.isTrue(near(Theme.ACCENT, 0xDA, 0x60, 0x2F, 3), "the accent is the sampled orange");
+            Expect.isTrue(near(Theme.ACCENT, 0xC5, 0x27, 0x63, 3), "the accent is the DineriSuite pink");
         });
 
         Harness.test("a tint stays on the right side of its text", () -> {
