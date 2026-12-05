@@ -12,7 +12,8 @@ import java.awt.*;
 import java.awt.event.InputEvent;
 
 /**
- * The suite's visual theme: a flat interface, light or dark, with one orange accent.
+ * The suite's visual theme: a flat interface, light or dark, with one orange accent,
+ * or the desktop's own colours (the "system" theme, see {@link DesktopColors}).
  *
  * <p>Everything here is plain Swing. The cross-platform look and feel is the
  * base, so the interface is identical on every desktop, and the parts of it
@@ -121,13 +122,79 @@ public final class Theme {
     /** Whether the dark palette is active (set by {@link #configure}). */
     public static boolean dark = false;
 
-    /** Read the saved theme preference (system property wins, then prefs). */
+    /** The saved theme: "light", "dark" or "system" (system property wins, then prefs). */
+    public static String preference() {
+        String v = System.getProperty("opensuite.theme");
+        if (v == null) {
+            try { v = java.util.prefs.Preferences.userRoot().node("opensuite.v1").get("ui.theme", "light"); }
+            catch (Exception e) { v = "light"; }
+        }
+        v = v.trim().toLowerCase(java.util.Locale.ROOT);
+        return v.equals("dark") || v.equals("system") ? v : "light";
+    }
+
+    /** Whether the chosen theme is dark; "system" is dark when the desktop's scheme is. */
     public static boolean darkPreferred() {
-        String flag = System.getProperty("opensuite.theme");
-        if (flag != null) return flag.equalsIgnoreCase("dark");
-        try { return "dark".equalsIgnoreCase(
-                java.util.prefs.Preferences.userRoot().node("opensuite.v1").get("ui.theme", "light")); }
-        catch (Exception e) { return false; }
+        String p = preference();
+        if (p.equals("system")) {
+            DesktopColors desktop = DesktopColors.read();
+            return desktop != null && desktop.isDark();
+        }
+        return p.equals("dark");
+    }
+
+    /**
+     * Take the desktop's colours over the light or dark palette: its window,
+     * view, button and header backgrounds, its text, and its selection colour
+     * as the accent. What the desktop scheme has no counterpart for (syntax
+     * colours, diff runs) keeps the light or dark value configure() chose.
+     */
+    static void applyDesktop(DesktopColors d) {
+        Color window = d.get("Window", "BackgroundNormal", BG);
+        Color view = d.get("View", "BackgroundNormal", CONTENT);
+        Color text = d.get("View", "ForegroundNormal", TEXT);
+        Color button = d.get("Button", "BackgroundNormal", SURFACE_2);
+        Color selection = d.get("Selection", "BackgroundNormal", ACCENT);
+        Color focus = d.get("View", "DecorationFocus", selection);
+
+        BG            = window;
+        CONTENT       = view;
+        CARD          = d.get("Window", "BackgroundAlternate", DesktopColors.mix(window, text, 0.04));
+        SURFACE       = CARD;
+        SURFACE_2     = button;
+        SURFACE_3     = DesktopColors.mix(button, text, 0.12);
+        HEADER        = button;
+        CHROME        = d.get("Header", "BackgroundNormal", window);
+        FIELD         = d.get("View", "BackgroundAlternate", view);
+        FIELD_BG      = view;
+        BORDER        = DesktopColors.mix(window, text, 0.14);
+        BUTTON_BORDER = DesktopColors.mix(window, text, 0.18);
+        FIELD_BORDER  = DesktopColors.mix(window, text, 0.26);
+        TEXT          = text;
+        CODE_TEXT     = text;
+        MUTED         = d.get("View", "ForegroundInactive", DesktopColors.mix(text, window, 0.35));
+        DISABLED_TEXT = DesktopColors.mix(text, window, 0.45);
+        ICON          = DesktopColors.mix(text, window, 0.25);
+        TAB_TEXT      = DesktopColors.mix(text, window, 0.12);
+        TAB_TEXT_ON   = d.get("Window", "ForegroundNormal", text);
+        // White text and check marks sit on the accent and the switched-on
+        // controls, so both take the selection colour, which the desktop
+        // already pairs with white text.
+        ACCENT        = selection;
+        ACCENT_DARK   = DesktopColors.mix(selection, Color.BLACK, 0.18);
+        ACCENT_LIGHT  = DesktopColors.mix(view, selection, 0.42);
+        ACCENT_FAINT  = DesktopColors.mix(window, text, 0.03);
+        CONTROL       = selection;
+        // A neutral lift: the selected card already carries the accent bar, and
+        // tinting towards a saturated accent turns the card muddy.
+        CONTROL_TINT  = DesktopColors.mix(CARD, text, 0.07);
+        SEGMENT_OFF   = button;
+        TOGGLE_OFF    = DesktopColors.mix(window, text, 0.30);
+        SCROLL_THUMB       = DesktopColors.mix(window, text, 0.20);
+        SCROLL_THUMB_HOVER = DesktopColors.mix(window, text, 0.32);
+        CURRENT_LINE  = DesktopColors.mix(view, text, 0.06);
+        OK            = d.get("View", "ForegroundPositive", OK);
+        CODE_NAME     = focus;
     }
 
     /** Point the palette at the light or dark colours. Call before install(). */
@@ -341,7 +408,9 @@ public final class Theme {
     }
 
     public static void install() {
-        configure(darkPreferred());
+        DesktopColors desktop = preference().equals("system") ? DesktopColors.read() : null;
+        configure(desktop != null ? desktop.isDark() : darkPreferred());
+        if (desktop != null) applyDesktop(desktop);
         MetalLookAndFeel.setCurrentTheme(new Palette());
         try { UIManager.setLookAndFeel(new MetalLookAndFeel()); } catch (Exception ignored) {}
         if (opensuite.core.Os.MAC) commandKeys(UIManager.getLookAndFeelDefaults());

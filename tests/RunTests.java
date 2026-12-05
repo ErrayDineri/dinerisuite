@@ -70,6 +70,8 @@ public final class RunTests {
         new opensuite.engine.SeenElsewhereTest().run();
         new opensuite.ui.SendToComparerTest().run();
         new opensuite.ui.ThemePaletteTest().run();
+        new opensuite.ui.DesktopColorsTest().run();
+        new opensuite.discover.WrapGridTest().run();
         new opensuite.ui.EditorKeysTest().run();
         new opensuite.ui.PrettyPrintTest().run();
         new opensuite.target.LinkFinderTest().run();

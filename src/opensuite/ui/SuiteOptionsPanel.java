@@ -51,16 +51,18 @@ public class SuiteOptionsPanel extends JPanel {
 
         // Theme control: like scale, a change relaunches so the whole interface
         // (including the colours the Ui constants cache) comes up consistent.
-        JComboBox<String> themeCombo = Ui.combo(new String[]{"light", "dark"});
-        themeCombo.setSelectedItem(Theme.darkPreferred() ? "dark" : "light");
+        JComboBox<String> themeCombo = Ui.combo(new String[]{"light", "dark", "system"});
+        String themeNow = Theme.preference();
+        themeCombo.setSelectedItem(themeNow);
         themeCombo.addActionListener(e -> {
-            boolean wantDark = "dark".equals(themeCombo.getSelectedItem());
-            if (wantDark == Theme.dark) return;
-            ctx.settings().set("ui.theme", wantDark ? "dark" : "light");
+            String want = (String) themeCombo.getSelectedItem();
+            if (want == null || want.equals(themeNow)) return;
+            ctx.settings().set("ui.theme", want);
             StateIO.saveBeforeRestart(ctx);
             if (UiScale.relaunchWith(UiScale.desired(), Main.launchArgs)) System.exit(0);
         });
-        JTextArea themeNote = Ui.note("Switches between the light and dark palette. "
+        JTextArea themeNote = Ui.note("Switches between the light and dark palette, or \"system\" for the "
+                + "colours of your desktop's colour scheme (KDE Plasma). "
                 + "Changing it restarts the app so every panel comes up in the new theme.");
         themeNote.setMaximumSize(new java.awt.Dimension(600, themeNote.getPreferredSize().height));
 

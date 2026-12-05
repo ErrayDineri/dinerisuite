@@ -27,7 +27,7 @@ public class DiscoverTool implements ToolModule {
 
     @Override public Tab[] tabs() {
         return new Tab[]{
-                new Tab("Getting started", fromTheTop(Ui.scroll(landing()))),
+                new Tab("Getting started", fromTheTop(pageScroll(landing()))),
                 new Tab("Roadmap", roadmap()),
         };
     }
@@ -38,6 +38,12 @@ public class DiscoverTool implements ToolModule {
      * heading. Scrolling by hand afterwards is left alone until the page is
      * next opened.
      */
+    private static JScrollPane pageScroll(JComponent page) {
+        JScrollPane sp = Ui.scroll(page);
+        sp.getViewport().setBackground(Theme.BG);
+        return sp;
+    }
+
     private static JScrollPane fromTheTop(JScrollPane sp) {
         Runnable top = () -> SwingUtilities.invokeLater(() -> SwingUtilities.invokeLater(
                 () -> sp.getViewport().setViewPosition(new Point(0, 0))));
@@ -49,7 +55,7 @@ public class DiscoverTool implements ToolModule {
 
     /** Hero band, resource cards, "Discover more" gallery, then the four-step guide. */
     private JComponent landing() {
-        JPanel root = new JPanel();
+        JPanel root = new WidthTracking();
         root.setLayout(new BoxLayout(root, BoxLayout.Y_AXIS));
         root.setBackground(Theme.BG);
 
@@ -103,7 +109,7 @@ public class DiscoverTool implements ToolModule {
         root.add(hero);
 
         // Resource cards.
-        JPanel cards = new JPanel(new GridLayout(1, 5, 16, 0));
+        JPanel cards = rowOf(new WrapGrid(5, 220, 16, 16));
         cards.setOpaque(false);
         cards.setBorder(Ui.pad(16, 24, 16, 24));
         cards.add(resource("Documentation", "README and guides", Glyphs.book(28, Theme.ICON), Unbuilt.PROJECT_URL + "#readme"));
@@ -111,7 +117,6 @@ public class DiscoverTool implements ToolModule {
         cards.add(resource("Issues", "report a bug or request a feature", Glyphs.help(28, Theme.ICON), Unbuilt.PROJECT_URL + "/issues"));
         cards.add(resource("Releases", "download the latest build", Glyphs.export(28, Theme.ICON), Unbuilt.PROJECT_URL + "/releases"));
         cards.add(resource("Contributing", "how to submit a pull request", Glyphs.github(28, Theme.ICON), Unbuilt.PROJECT_URL + "/blob/main/CONTRIBUTING.md"));
-        cards.setMaximumSize(new Dimension(Integer.MAX_VALUE, 110));
         root.add(cards);
 
         // Discover more: feature tiles.
@@ -120,14 +125,13 @@ public class DiscoverTool implements ToolModule {
         more.setAlignmentX(Component.CENTER_ALIGNMENT);
         more.setBorder(Ui.pad(16, 0, 8, 0));
         root.add(more);
-        JPanel gallery = new JPanel(new GridLayout(1, 4, 16, 0));
+        JPanel gallery = rowOf(new WrapGrid(4, 300, 16, 16));
         gallery.setOpaque(false);
         gallery.setBorder(Ui.pad(8, 24, 24, 24));
         gallery.add(tile("Command palette", "Press Ctrl+K and type a destination: any tool, sub-tab or setting.", "proxy|\n> Go to Proxy\n> Go to Proxy > HTTP history\n> Go to Proxy > Intercept"));
         gallery.add(tile("Scripts", "Filters, custom actions and scan checks are short Java scripts stored in a single library.", "boolean matches(HttpRequestResponse r,\n        Utilities u) {\n  return r.hasResponse();\n}"));
         gallery.add(tile("Intruder", "Payload positions, four attack types, resource pools and grep rules.", "POST /login HTTP/1.1\nHost: §target§\n\nuser=§admin§&pass=§x§"));
         gallery.add(tile("Inspector", "Every message editor includes an inspector for attributes, parameters and headers.", "Request attributes      2\nRequest query params    3\nRequest headers        19"));
-        gallery.setMaximumSize(new Dimension(Integer.MAX_VALUE, 240));
         root.add(gallery);
 
         root.add(gettingStarted());
@@ -180,7 +184,7 @@ public class DiscoverTool implements ToolModule {
     }
 
     private JComponent gettingStarted() {
-        JPanel root = new JPanel(new BorderLayout(0, 10));
+        JPanel root = rowOf(new BorderLayout(0, 10));
         root.setBorder(Ui.pad(16, 24, 24, 24));
         root.setOpaque(false);
 
@@ -198,7 +202,7 @@ public class DiscoverTool implements ToolModule {
         head.add(intro);
         root.add(head, BorderLayout.NORTH);
 
-        JPanel cards = new JPanel(new GridLayout(2, 2, 12, 12));
+        JPanel cards = new JPanel(new WrapGrid(2, 380, 12, 12));
         cards.setOpaque(false);
         cards.add(card("1. Set the target scope",
                 "Choose which hosts and URLs are in scope on the Target > Scope tab, "
@@ -216,7 +220,6 @@ public class DiscoverTool implements ToolModule {
         cardsWrap.setOpaque(false);
         cardsWrap.add(cards, BorderLayout.NORTH);
         root.add(cardsWrap, BorderLayout.CENTER);
-        root.setMaximumSize(new Dimension(Integer.MAX_VALUE, 360));
         return root;
     }
 
@@ -275,5 +278,122 @@ public class DiscoverTool implements ToolModule {
         Ui.distributeWidths(table, 140, 300, 220);
         root.add(Ui.scroll(table), BorderLayout.CENTER);
         return root;
+    }
+
+    /**
+     * The landing page: as wide as the window, never wider, so its card rows
+     * wrap onto more lines instead of running off the right edge.
+     */
+    private static final class WidthTracking extends JPanel implements Scrollable {
+        WidthTracking() {
+            // A row's height depends on how many columns fit, so a new width asks for a new layout.
+            addComponentListener(new java.awt.event.ComponentAdapter() {
+                private int lastWidth = -1;
+                @Override public void componentResized(java.awt.event.ComponentEvent e) {
+                    if (getWidth() != lastWidth) { lastWidth = getWidth(); SwingUtilities.invokeLater(() -> revalidate()); }
+                }
+            });
+        }
+        @Override public Dimension getPreferredScrollableViewportSize() { return getPreferredSize(); }
+        @Override public int getScrollableUnitIncrement(Rectangle r, int o, int d) { return Ui.tall(16); }
+        @Override public int getScrollableBlockIncrement(Rectangle r, int o, int d) {
+            return o == SwingConstants.VERTICAL ? r.height - Ui.tall(16) : r.width;
+        }
+        @Override public boolean getScrollableTracksViewportWidth() { return true; }
+        // Never squeezed to the window's height: the bands keep their own heights, and
+        // the viewport, painted the page colour, fills any space below them.
+        @Override public boolean getScrollableTracksViewportHeight() { return false; }
+    }
+
+    /**
+     * A grid of equal-width cells that uses as many columns (up to {@code max})
+     * as fit at {@code minCell} wide, wrapping the rest onto further rows. Each
+     * row is as tall as its tallest cell.
+     */
+    static final class WrapGrid implements LayoutManager {
+        private final int max, minCell, hgap, vgap;
+        WrapGrid(int max, int minCell, int hgap, int vgap) {
+            this.max = max; this.minCell = minCell; this.hgap = hgap; this.vgap = vgap;
+        }
+
+        /** How many columns fit in {@code inner} pixels. */
+        int columns(int inner, int count) {
+            int fit = inner <= 0 ? max : (inner + hgap) / (Ui.tall(minCell) + hgap);
+            return Math.max(1, Math.min(Math.min(max, fit), Math.max(1, count)));
+        }
+
+        /**
+         * The width the grid will be laid out at. A box layout asks for the
+         * preferred height before it sets the new width, so this works the
+         * width out from the page's own (already updated) width less the
+         * insets of everything in between, rather than trusting a stale size.
+         */
+        private int innerWidth(Container c) {
+            int insets = 0;
+            for (Container k = c; k != null; k = k.getParent()) {
+                Insets in = k.getInsets();
+                if (k instanceof WidthTracking) return k.getWidth() - insets - in.left - in.right;
+                insets += in.left + in.right;
+            }
+            Insets in = c.getInsets();
+            return c.getWidth() - in.left - in.right;
+        }
+
+        @Override public void addLayoutComponent(String name, Component comp) {}
+        @Override public void removeLayoutComponent(Component comp) {}
+
+        @Override public Dimension preferredLayoutSize(Container c) {
+            Insets in = c.getInsets();
+            int n = c.getComponentCount(), inner = innerWidth(c);
+            int cols = columns(inner, n);
+            int cell = inner > 0 ? (inner - hgap * (cols - 1)) / cols : 0;
+            int widest = 0, h = 0;
+            for (int row = 0; row * cols < n; row++) {
+                int rowH = 0;
+                for (int i = row * cols; i < Math.min(n, (row + 1) * cols); i++) {
+                    Component k = c.getComponent(i);
+                    Dimension d = k.getPreferredSize();
+                    widest = Math.max(widest, d.width);
+                    // Wrapping text grows taller as its cell narrows: measure it at the cell's width.
+                    if (cell > 0 && k.getWidth() != cell) { k.setSize(cell, d.height); d = k.getPreferredSize(); }
+                    rowH = Math.max(rowH, d.height);
+                }
+                h += rowH + (row > 0 ? vgap : 0);
+            }
+            int w = inner > 0 ? inner : widest * cols + hgap * (cols - 1);
+            return new Dimension(w + in.left + in.right, h + in.top + in.bottom);
+        }
+
+        @Override public Dimension minimumLayoutSize(Container c) {
+            Insets in = c.getInsets();
+            return new Dimension(Ui.tall(minCell) + in.left + in.right, preferredLayoutSize(c).height);
+        }
+
+        @Override public void layoutContainer(Container c) {
+            Insets in = c.getInsets();
+            int n = c.getComponentCount(), inner = innerWidth(c);
+            int cols = columns(inner, n);
+            int cell = Math.max(0, (inner - hgap * (cols - 1)) / cols);
+            int y = in.top;
+            for (int row = 0; row * cols < n; row++) {
+                int rowH = 0;
+                int end = Math.min(n, (row + 1) * cols);
+                for (int i = row * cols; i < end; i++) {
+                    Component k = c.getComponent(i);
+                    k.setSize(cell, k.getHeight());
+                    rowH = Math.max(rowH, k.getPreferredSize().height);
+                }
+                for (int i = row * cols; i < end; i++)
+                    c.getComponent(i).setBounds(in.left + (i - row * cols) * (cell + hgap), y, cell, rowH);
+                y += rowH + vgap;
+            }
+        }
+    }
+
+    /** A band of the page: as tall as its content, never stretched to fill a tall window. */
+    private static JPanel rowOf(LayoutManager layout) {
+        return new JPanel(layout) {
+            @Override public Dimension getMaximumSize() { return new Dimension(Integer.MAX_VALUE, getPreferredSize().height); }
+        };
     }
 }

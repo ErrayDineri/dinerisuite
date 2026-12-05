@@ -217,23 +217,28 @@ public final class InterfacePages {
         Settings s = ctx.settings();
         SettingsPage p = new SettingsPage();
         JComboBox<String> fontSize = SettingsPage.combo(s, "ui.fontSize", new String[]{"10", "11", "12", "13", "14", "15", "16", "18", "20"}, String.valueOf(Theme.FONT_SIZE));   // unset, it follows the desktop
-        JRadioButton light = Ui.radio("Light", !Theme.darkPreferred());
-        JRadioButton dark = Ui.radio("Dark", Theme.darkPreferred());
-        ButtonGroup g = new ButtonGroup(); g.add(light); g.add(dark);
+        String themeNow = Theme.preference();
+        JRadioButton light = Ui.radio("Light", themeNow.equals("light"));
+        JRadioButton dark = Ui.radio("Dark", themeNow.equals("dark"));
+        JRadioButton system = Ui.radio("System", themeNow.equals("system"));
+        system.setToolTipText("The colours of your desktop's colour scheme (KDE Plasma)");
+        ButtonGroup g = new ButtonGroup(); g.add(light); g.add(dark); g.add(system);
         java.awt.event.ItemListener theme = e -> {
-            boolean wantDark = dark.isSelected();
-            if (wantDark == Theme.dark) return;
-            s.set("ui.theme", wantDark ? "dark" : "light");
-            try { java.util.prefs.Preferences.userRoot().node("opensuite.v1").put("ui.theme", wantDark ? "dark" : "light"); } catch (Exception ignore) { }
+            if (e.getStateChange() != java.awt.event.ItemEvent.SELECTED) return;
+            String want = system.isSelected() ? "system" : dark.isSelected() ? "dark" : "light";
+            if (want.equals(themeNow)) return;
+            s.set("ui.theme", want);
+            try { java.util.prefs.Preferences.userRoot().node("opensuite.v1").put("ui.theme", want); } catch (Exception ignore) { }
             if (opensuite.ui.UiScale.relaunchWith(opensuite.ui.UiScale.desired(), opensuite.ui.Main.launchArgs)) System.exit(0);
         };
-        light.addItemListener(theme); dark.addItemListener(theme);
+        light.addItemListener(theme); dark.addItemListener(theme); system.addItemListener(theme);
         Ui.sized(fontSize, 72);
         light.setBorder(Ui.pad(0, 2, 0, 0));
         dark.setBorder(Ui.pad(0, 2, 0, 0));
+        system.setBorder(Ui.pad(0, 2, 0, 0));
         JLabel themeLabel = opensuite.ui.Sections.caption("Theme:");
         themeLabel.setPreferredSize(new Dimension(54, 18));
-        JPanel themeRow = SettingsPage.line(22, themeLabel, light, 30, dark);
+        JPanel themeRow = SettingsPage.line(22, themeLabel, light, 30, dark, 30, system);
         themeRow.setBorder(Ui.pad(5, 0, 0, 0));
         themeRow.setPreferredSize(new Dimension(themeRow.getPreferredSize().width, 25));
         p.block("Appearance", SettingsPage.Kind.USER,

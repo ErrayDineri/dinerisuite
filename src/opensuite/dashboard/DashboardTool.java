@@ -921,8 +921,14 @@ public class DashboardTool implements ToolModule {
         JLabel h = Ui.bold(title);
         h.setForeground(Theme.TEXT);
         if (icon != null) { h.setIcon(boxed14(icon)); h.setIconTextGap(10); }
-        row.add(h, BorderLayout.WEST);
-        if (linkText != null) row.add(accentLink(linkText, onLink), BorderLayout.EAST);
+        // The heading takes the room the link leaves, and ends in "..." when a
+        // narrow column cannot fit both, rather than the two drawing over each other.
+        row.add(h, BorderLayout.CENTER);
+        if (linkText != null) {
+            JLabel link = accentLink(linkText, onLink);
+            link.setBorder(BorderFactory.createEmptyBorder(0, Ui.tall(12), 0, 0));
+            row.add(link, BorderLayout.EAST);
+        }
         row.setPreferredSize(new Dimension(10, Ui.tall(17)));
         JPanel p = new JPanel(new BorderLayout());
         p.setOpaque(false);
