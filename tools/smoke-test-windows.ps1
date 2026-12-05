@@ -1,4 +1,4 @@
-# End-to-end check of a built Open Suite on Windows, as the Windows app workflow
+# End-to-end check of a built DineriSuite on Windows, as the Windows app workflow
 # runs it: the app starts with a new project, the proxy carries HTTP and HTTPS,
 # a scan through the REST API crawls with the browser and finds a reflected XSS
 # in a small local target, and when the app is killed the engine and every
@@ -6,13 +6,13 @@
 #
 # It turns on the REST API (loopback, no key) in this user's settings, so it is
 # meant for a throwaway machine such as a CI runner. Usage:
-#   powershell -ExecutionPolicy Bypass -File tools\smoke-test-windows.ps1 [path\to\OpenSuite]
-param([string]$App = (Join-Path (Split-Path -Parent $PSScriptRoot) 'build\windows\OpenSuite'))
+#   powershell -ExecutionPolicy Bypass -File tools\smoke-test-windows.ps1 [path\to\DineriSuite]
+param([string]$App = (Join-Path (Split-Path -Parent $PSScriptRoot) 'build\windows\DineriSuite'))
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $App = (Resolve-Path $App).Path
 $Java = Join-Path $App 'runtime\bin\java.exe'
-$Work = Join-Path ([IO.Path]::GetTempPath()) ("opensuite-smoke-" + [Guid]::NewGuid().ToString('N'))
+$Work = Join-Path ([IO.Path]::GetTempPath()) ("dinerisuite-smoke-" + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force $Work | Out-Null
 $target = $null
 
@@ -34,7 +34,7 @@ function Fail($what) {
 }
 function Code([string[]]$a) { $c = & curl.exe -s -o NUL -w '%{http_code}' @a 2>$null; if ($c) { $c } else { '000' } }
 
-if (-not (Test-Path "$App\OpenSuite.exe")) { Write-Host "FAIL: no app at $App"; exit 1 }
+if (-not (Test-Path "$App\DineriSuite.exe")) { Write-Host "FAIL: no app at $App"; exit 1 }
 if (-not (Test-Path "$App\app\browser\chrome-win\chrome.exe")) { Fail 'the bundled browser is missing' }
 if (-not ((& "$App\app\browser\chromedriver.exe" --version) -match 'ChromeDriver')) { Fail 'the bundled driver does not run' }
 Ok 'bundled browser and driver are there'
@@ -77,13 +77,13 @@ if (-not $up) { Fail 'the test target did not start' }
 
 Set-Content -Encoding ascii "$Work\Prefs.java" @'
 public class Prefs { public static void main(String[] a) throws Exception {
-    var p = java.util.prefs.Preferences.userRoot().node("opensuite.v1");
+    var p = java.util.prefs.Preferences.userRoot().node("dinerisuite.v1");
     p.put("rest.running", "true"); p.put("rest.noKey", "true"); p.flush(); } }
 '@
 & $Java "$Work\Prefs.java"
 
 # A project on the command line skips the startup dialog.
-Start-Process "$App\OpenSuite.exe" -ArgumentList "`"$Work\smoke.osuite`"" -RedirectStandardOutput "$Work\app.log" -RedirectStandardError "$Work\app.err"
+Start-Process "$App\DineriSuite.exe" -ArgumentList "`"$Work\smoke.osuite`"" -RedirectStandardOutput "$Work\app.log" -RedirectStandardError "$Work\app.err"
 $Rest = 'http://127.0.0.1:1337/v0.1'
 $up = $false
 foreach ($i in 1..90) { if ((Code @("$Rest/")) -eq '200') { $up = $true; break }; Start-Sleep -Seconds 2 }
@@ -97,7 +97,7 @@ foreach ($i in 1..60) { $via = Code @('-x', 'http://127.0.0.1:8080', 'http://127
 if ($via -ne '200') { Fail "HTTP through the proxy (last answer: $via)" }
 Ok 'HTTP through the proxy'
 
-& curl.exe -fs -x http://127.0.0.1:8080 http://opensuite/cert/der -o "$Work\ca.der"
+& curl.exe -fs -x http://127.0.0.1:8080 http://dinerisuite/cert/der -o "$Work\ca.der"
 & certutil.exe -encode "$Work\ca.der" "$Work\ca.pem" | Out-Null
 # Windows' own curl looks up revocation for every certificate; the proxy's are local, with nowhere to ask.
 if ((Code @('--ssl-no-revoke', '--cacert', "$Work\ca.pem", '-x', 'http://127.0.0.1:8080', 'https://example.com/')) -ne '200') { Fail 'HTTPS through the proxy, trusting its CA' }
@@ -123,7 +123,7 @@ Ok 'browser crawl reached the script-only page'
 # The engine runs on the app's own runtime, as a process of its own.
 $engine = Ours | Where-Object { $_.Name -eq 'java.exe' }
 if (-not $engine) { Fail 'no engine process found' }
-Get-Process OpenSuite -ErrorAction SilentlyContinue | Stop-Process -Force
+Get-Process DineriSuite -ErrorAction SilentlyContinue | Stop-Process -Force
 $left = $null
 foreach ($i in 1..30) { $left = Ours; if (-not $left) { break }; Start-Sleep -Seconds 1 }
 if ($left) { $left | Select-Object ProcessId, Name, CommandLine | Format-List | Out-Host; Fail 'processes outlived the app' }

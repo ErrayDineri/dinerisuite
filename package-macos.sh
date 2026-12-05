@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Build Open Suite for Apple Silicon Macs: dist/opensuite-macos-arm64.dmg.
+# Build DineriSuite for Apple Silicon Macs: dist/dinerisuite-macos-arm64.dmg.
 #
-# The disk image holds OpenSuite.app, which carries its own Java runtime, the
+# The disk image holds DineriSuite.app, which carries its own Java runtime, the
 # scan engine (inside the release jar, as in the AppImage) and the browser with
 # its driver, so a user drags one app to Applications and runs it.
 #
@@ -29,9 +29,9 @@ fi
 
 echo ">> building the self-contained release jar"
 ./release.sh
-JAR="$(ls -t dist/opensuite_*.jar | head -1)"
+JAR="$(ls -t dist/dinerisuite_*.jar | head -1)"
 JARNAME="$(basename "$JAR")"
-TS="${JARNAME#opensuite_}"; TS="${TS%.jar}"
+TS="${JARNAME#dinerisuite_}"; TS="${TS%.jar}"
 # A bundle version is up to three numbers: 20261203-190612 -> 2026.1203.190612.
 VERSION="${TS:0:4}.$((10#${TS:4:4})).$((10#${TS:9:6}))"
 
@@ -52,28 +52,28 @@ rm -rf "$OUT/runtime/lib/src.zip" "$OUT/runtime/include" "$OUT/runtime/man" \
 
 echo ">> app icon"
 # macOS renders the logo's SVG itself, so the icon is sharp up to 1024px.
-ICONSET="$OUT/OpenSuite.iconset"
+ICONSET="$OUT/DineriSuite.iconset"
 mkdir -p "$ICONSET"
-sips -s format png -z 1024 1024 icon/opensuite.svg --out "$OUT/icon-1024.png" >/dev/null
+sips -s format png -z 1024 1024 icon/dinerisuite.svg --out "$OUT/icon-1024.png" >/dev/null
 for s in 16 32 128 256 512; do
     sips -z $s $s "$OUT/icon-1024.png" --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
     sips -z $((s * 2)) $((s * 2)) "$OUT/icon-1024.png" --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
 done
-iconutil -c icns "$ICONSET" -o "$OUT/OpenSuite.icns"
+iconutil -c icns "$ICONSET" -o "$OUT/DineriSuite.icns"
 
-echo ">> jpackage: OpenSuite.app"
-jpackage --type app-image --name OpenSuite --app-version "$VERSION" \
-    --input "$OUT/in" --main-jar "$JARNAME" --main-class opensuite.ui.Main \
-    --icon "$OUT/OpenSuite.icns" --runtime-image "$OUT/runtime" \
+echo ">> jpackage: DineriSuite.app"
+jpackage --type app-image --name DineriSuite --app-version "$VERSION" \
+    --input "$OUT/in" --main-jar "$JARNAME" --main-class dinerisuite.ui.Main \
+    --icon "$OUT/DineriSuite.icns" --runtime-image "$OUT/runtime" \
     --java-options "-XX:MaxRAMPercentage=50 -XX:+UseG1GC -XX:G1PeriodicGCInterval=300000" \
-    --mac-package-identifier io.github.scottsturrock.opensuite --mac-package-name "Open Suite" \
+    --mac-package-identifier io.github.erraydineri.dinerisuite --mac-package-name "DineriSuite" \
     --dest "$OUT"
-APP="$OUT/OpenSuite.app"
+APP="$OUT/DineriSuite.app"
 # The browser and the runtime need macOS 12 or later; jpackage writes an older minimum.
 plutil -replace LSMinimumSystemVersion -string 12.0 "$APP/Contents/Info.plist"
 
 echo ">> adding the browser"
-# Open Suite looks for browser/ beside the folder its jar is in, Contents/app.
+# DineriSuite looks for browser/ beside the folder its jar is in, Contents/app.
 mkdir -p "$APP/Contents/app/browser"
 cp -a browser/chrome-mac browser/chromedriver "$APP/Contents/app/browser/"
 
@@ -88,8 +88,8 @@ codesign --verify --deep --strict "$APP"
 
 rm -rf build/mac
 mkdir -p build/mac
-ditto "$APP" build/mac/OpenSuite.app
-codesign --verify --deep --strict build/mac/OpenSuite.app
+ditto "$APP" build/mac/DineriSuite.app
+codesign --verify --deep --strict build/mac/DineriSuite.app
 
 echo ">> disk image"
 STAGE="$OUT/dmg"
@@ -97,12 +97,12 @@ mkdir -p "$STAGE"
 cp -a "$APP" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
 # Packed beside the old file and moved over it, as the AppImage is.
-rm -f dist/.opensuite-macos-arm64.dmg.new.dmg
-hdiutil create -quiet -volname "Open Suite" -srcfolder "$STAGE" -fs HFS+ -format ULFO \
-    -ov dist/.opensuite-macos-arm64.dmg.new.dmg
-mv -f dist/.opensuite-macos-arm64.dmg.new.dmg dist/opensuite-macos-arm64.dmg
+rm -f dist/.dinerisuite-macos-arm64.dmg.new.dmg
+hdiutil create -quiet -volname "DineriSuite" -srcfolder "$STAGE" -fs HFS+ -format ULFO \
+    -ov dist/.dinerisuite-macos-arm64.dmg.new.dmg
+mv -f dist/.dinerisuite-macos-arm64.dmg.new.dmg dist/dinerisuite-macos-arm64.dmg
 
 echo
-echo "Built dist/opensuite-macos-arm64.dmg ($(du -h dist/opensuite-macos-arm64.dmg | cut -f1)), version $TS"
+echo "Built dist/dinerisuite-macos-arm64.dmg ($(du -h dist/dinerisuite-macos-arm64.dmg | cut -f1)), version $TS"
 echo "Open it, drag DineriSuite to Applications, and start it. The first start is"
 echo "refused once: allow it under System Settings > Privacy & Security > Open Anyway."

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Launch Open Suite.
+# Launch DineriSuite.
 #
 # Interface scale is worked out automatically from your screen, so this normally
 # needs no configuration: a 4K display gets 200%, a 2.5K display 150%, anything
@@ -8,7 +8,7 @@
 #
 # To force a scale for one launch:
 #   ./run.sh 2                  (pass the scale as the first argument)
-#   OPENSUITE_SCALE=1.5 ./run.sh (or an environment variable)
+#   DINERISUITE_SCALE=1.5 ./run.sh (or an environment variable)
 #
 # Set SCALE below if you want a fixed scale on every launch. Leaving it empty
 # is recommended: it lets detection and your view menu choice work.
@@ -40,27 +40,37 @@ fi
 
 # First numeric argument, or the env var, overrides the default above.
 if [[ "${1:-}" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then SCALE="$1"; shift; fi
-SCALE="${OPENSUITE_SCALE:-$SCALE}"
+SCALE="${DINERISUITE_SCALE:-$SCALE}"
 
 ARGS=()
 if [[ -n "$SCALE" ]]; then
     # Setting the real HiDPI property here means the first JVM already has the
     # right scale, so the app does not have to relaunch itself to apply it.
-    ARGS+=("-Dsun.java2d.uiScale=$SCALE" "-Dopensuite.scaled=$SCALE")
+    ARGS+=("-Dsun.java2d.uiScale=$SCALE" "-Ddinerisuite.scaled=$SCALE")
 fi
 
 # Size the max heap as a share of the machine's RAM rather than a fixed cap, so
 # the app scales with the host. 50% leaves room for the scan engine and the
 # testing browser, which run as their own processes outside this JVM.
-if [ ! -f "$DIR/dist/opensuite.jar" ]; then
-    echo "dist/opensuite.jar not found. Build it first:  ./build.sh" >&2
+if [ ! -f "$DIR/dist/dinerisuite.jar" ]; then
+    echo "dist/dinerisuite.jar not found. Build it first:  ./build.sh" >&2
     exit 1
 fi
 # Settings > Suite > Performance > Maximum memory usage: a custom limit is left
 # in this file as a number of megabytes. Without it, half of system memory.
 MEMORY=(-XX:MaxRAMPercentage=50)
-if [ -r "$HOME/.opensuite/memory-mb" ]; then
-    MB="$(tr -cd '0-9' < "$HOME/.opensuite/memory-mb" | cut -c1-7)"
+# Data kept under the product's former names moves to the present one before this
+# script writes anything there (the start-up cache below), or the app's own move,
+# which runs only when the new folder is absent, would find it already made.
+# The same order as dinerisuite.core.Migration: the newest former name first.
+if [ ! -e "$HOME/.dinerisuite" ]; then
+    for old in "open""suite" "open""trap"; do
+        if [ -d "$HOME/.$old" ]; then mv "$HOME/.$old" "$HOME/.dinerisuite" && break; fi
+    done
+fi
+
+if [ -r "$HOME/.dinerisuite/memory-mb" ]; then
+    MB="$(tr -cd '0-9' < "$HOME/.dinerisuite/memory-mb" | cut -c1-7)"
     if [ -n "$MB" ] && [ "$MB" -ge 256 ]; then MEMORY=("-Xmx${MB}m"); fi
 fi
 # A startup cache makes the window open sooner. Java writes it as the app is
@@ -68,12 +78,12 @@ fi
 # after that; a cache that no longer fits is ignored. The pinned JDK only,
 # since older ones do not know the option.
 CACHE=()
-AOT="$HOME/.opensuite/cache/startup.aot"
+AOT="$HOME/.dinerisuite/cache/startup.aot"
 if [ -x "$DIR/jdk/bin/java" ] && grep -q '^JAVA_VERSION="25' "$DIR/jdk/release" 2>/dev/null; then
-    if [ -s "$AOT" ] && [ "$AOT" -nt "$DIR/dist/opensuite.jar" ] && [ "$AOT" -nt "$DIR/jdk/release" ]; then
+    if [ -s "$AOT" ] && [ "$AOT" -nt "$DIR/dist/dinerisuite.jar" ] && [ "$AOT" -nt "$DIR/jdk/release" ]; then
         CACHE=("-XX:AOTCache=$AOT" -Xlog:aot=off -Xlog:cds=off)
     elif mkdir -p "${AOT%/*}" 2>/dev/null; then
         CACHE=("-XX:AOTCacheOutput=$AOT" -Xlog:aot=off -Xlog:cds=off)
     fi
 fi
-exec java "${MEMORY[@]}" "${CACHE[@]}" -XX:+UseG1GC -XX:G1PeriodicGCInterval=300000 "${ARGS[@]}" -jar "$DIR/dist/opensuite.jar" "$@"
+exec java "${MEMORY[@]}" "${CACHE[@]}" -XX:+UseG1GC -XX:G1PeriodicGCInterval=300000 "${ARGS[@]}" -jar "$DIR/dist/dinerisuite.jar" "$@"

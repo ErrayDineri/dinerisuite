@@ -29,8 +29,8 @@ javac -nowarn -d build -cp "lib/*${S}build" "${APP_SRCS[@]}"
 echo "Compiling tests..."
 rm -rf build-tests && mkdir -p build-tests
 TEST_SRCS=(); while IFS= read -r f; do TEST_SRCS+=("$f"); done < <(find tests -name '*.java')
-# The engine add-on's own rules have no engine in them, so they are tested here against what Open Suite writes for them.
-TEST_SRCS+=("engine-addon/opensuite/gate/GateRules.java" "engine-addon/opensuite/gate/RuleSteps.java")
+# The engine add-on's own rules have no engine in them, so they are tested here against what DineriSuite writes for them.
+TEST_SRCS+=("engine-addon/dinerisuite/gate/GateRules.java" "engine-addon/dinerisuite/gate/RuleSteps.java")
 javac -nowarn -d build-tests -cp "lib/*${S}build" "${TEST_SRCS[@]}"
 
 echo "Running tests..."
@@ -49,4 +49,4 @@ if command -v cygpath >/dev/null 2>&1; then PREFS="$(cygpath -m "$PREFS")"; fi
 # Temporary files the tests make go under the same folder, so a run leaves
 # nothing behind in the system's temporary folder.
 mkdir -p "$PREFS/tmp"
-java -Djava.io.tmpdir="$PREFS/tmp" -Dopensuite.fontSize=11 -Dopensuite.test.inMemorySettings=true -Djava.util.prefs.PreferencesFactory=opensuite.testkit.MemoryPreferences -cp "lib/*${S}build${S}build-tests" RunTests
+java -Djava.io.tmpdir="$PREFS/tmp" -Ddinerisuite.fontSize=11 -Ddinerisuite.test.inMemorySettings=true -Djava.util.prefs.PreferencesFactory=dinerisuite.testkit.MemoryPreferences -cp "lib/*${S}build${S}build-tests" RunTests

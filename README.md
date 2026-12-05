@@ -7,15 +7,15 @@
 <p><sub>DineriSuite is a rebranded build of <a href="https://github.com/scottsturrock/open-suite">Open Suite</a>, under the same licence (GNU AGPL v3.0).</sub></p>
 
 <p>
-<a href="https://github.com/scottsturrock/open-suite/releases/latest/download/opensuite-x86_64.appimage"><img src="https://img.shields.io/badge/Download-AppImage%20for%20Linux-C52763?style=for-the-badge&labelColor=121624&logo=linux&logoColor=white" alt="Download the latest AppImage for Linux"></a>
+<a href="https://github.com/ErrayDineri/dinerisuite/releases/latest/download/dinerisuite-x86_64.appimage"><img src="https://img.shields.io/badge/Download-AppImage%20for%20Linux-C52763?style=for-the-badge&labelColor=121624&logo=linux&logoColor=white" alt="Download the latest AppImage for Linux"></a>
 &nbsp;
-<a href="https://github.com/scottsturrock/open-suite/releases/latest/download/opensuite-macos-arm64.dmg"><img src="https://img.shields.io/badge/Download-Mac%20(Apple%20Silicon)-C52763?style=for-the-badge&labelColor=121624&logo=apple&logoColor=white" alt="Download the latest disk image for Apple Silicon Macs"></a>
+<a href="https://github.com/ErrayDineri/dinerisuite/releases/latest/download/dinerisuite-macos-arm64.dmg"><img src="https://img.shields.io/badge/Download-Mac%20(Apple%20Silicon)-C52763?style=for-the-badge&labelColor=121624&logo=apple&logoColor=white" alt="Download the latest disk image for Apple Silicon Macs"></a>
 &nbsp;
-<a href="https://github.com/scottsturrock/open-suite/releases/latest/download/opensuite-windows-x64.zip"><img src="https://img.shields.io/badge/Download-Windows-C52763?style=for-the-badge&labelColor=121624&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xIDFoMTAuNXYxMC41SDF6TTEyLjUgMUgyM3YxMC41SDEyLjV6TTEgMTIuNWgxMC41VjIzSDF6TTEyLjUgMTIuNUgyM1YyM0gxMi41eiIvPjwvc3ZnPg%3D%3D" alt="Download the latest zip for 64-bit Windows"></a>
+<a href="https://github.com/ErrayDineri/dinerisuite/releases/latest/download/dinerisuite-windows-x64.zip"><img src="https://img.shields.io/badge/Download-Windows-C52763?style=for-the-badge&labelColor=121624&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0xIDFoMTAuNXYxMC41SDF6TTEyLjUgMUgyM3YxMC41SDEyLjV6TTEgMTIuNWgxMC41VjIzSDF6TTEyLjUgMTIuNUgyM1YyM0gxMi41eiIvPjwvc3ZnPg%3D%3D" alt="Download the latest zip for 64-bit Windows"></a>
 &nbsp;
-<a href="https://github.com/scottsturrock/open-suite/releases/latest"><img src="https://img.shields.io/badge/All%20releases-414143?style=for-the-badge&logo=github&logoColor=white" alt="All releases"></a>
+<a href="https://github.com/ErrayDineri/dinerisuite/releases/latest"><img src="https://img.shields.io/badge/All%20releases-414143?style=for-the-badge&logo=github&logoColor=white" alt="All releases"></a>
 &nbsp;
-<a href="https://github.com/scottsturrock/open-suite/stargazers"><img src="https://img.shields.io/github/stars/scottsturrock/open-suite?style=for-the-badge&logo=github&logoColor=white&label=Star&labelColor=414143&color=EC673A" alt="Star on GitHub"></a>
+<a href="https://github.com/ErrayDineri/dinerisuite/stargazers"><img src="https://img.shields.io/github/stars/ErrayDineri/dinerisuite?style=for-the-badge&logo=github&logoColor=white&label=Star&labelColor=414143&color=EC673A" alt="Star on GitHub"></a>
 &nbsp;
 <a href="LICENSE"><img src="https://img.shields.io/badge/Licence-AGPL--3.0-414143?style=for-the-badge" alt="Licence: GNU AGPL v3.0"></a>
 </p>
@@ -25,14 +25,14 @@
 Download and run it:
 
 ```sh
-wget https://github.com/scottsturrock/open-suite/releases/latest/download/opensuite-x86_64.appimage
-chmod +x opensuite-x86_64.appimage
-./opensuite-x86_64.appimage
+wget https://github.com/ErrayDineri/dinerisuite/releases/latest/download/dinerisuite-x86_64.appimage
+chmod +x dinerisuite-x86_64.appimage
+./dinerisuite-x86_64.appimage
 ```
 
 <div align="center">
 
-<a href="docs/images/dashboard.png"><img src="docs/images/dashboard.png" width="100%" alt="Open Suite dashboard with a crawl and audit finished, its card showing issues by severity, and the live table of the most serious vulnerabilities found"></a>
+<a href="docs/images/dashboard.png"><img src="docs/images/dashboard.png" width="100%" alt="DineriSuite dashboard with a crawl and audit finished, its card showing issues by severity, and the live table of the most serious vulnerabilities found"></a>
 
 <p><sub>The Dashboard after a scan: the crawl's locations and requests, the audit's findings by severity, and the most serious vulnerabilities as they were confirmed.</sub></p>
 
@@ -42,9 +42,9 @@ chmod +x opensuite-x86_64.appimage
 
 ## Free and open source
 
-Open Suite is free and open source software, released under the GNU AGPL v3.0 with
+DineriSuite is free and open source software, released under the GNU AGPL v3.0 with
 no licence gate on anything. We stand with the organisations that make free and
-open source software possible - if Open Suite is useful to you, consider supporting them.
+open source software possible - if DineriSuite is useful to you, consider supporting them.
 
 <p align="center">
 <a href="https://www.fsf.org/"><img src="docs/images/orgs/fsf.png" height="32" alt="Free Software Foundation"></a>
@@ -65,7 +65,7 @@ open source software possible - if Open Suite is useful to you, consider support
 The most capable intercepting proxies, such as Burp Suite, are commercial and
 closed, with their most useful features behind a paid licence. OWASP ZAP is a
 powerful open engine, but its interface is unfamiliar to the many testers who work
-proxy-first. Open Suite brings the two together: a familiar Burp-style workflow on
+proxy-first. DineriSuite brings the two together: a familiar Burp-style workflow on
 top of the trusted OWASP ZAP detection engine, open and familiar to anyone who has
 worked with an intercepting proxy before.
 
@@ -95,33 +95,33 @@ licence.
 </td>
 <td width="50%" valign="top">
 <a href="docs/images/logger.png"><img src="docs/images/logger.png" alt="Logger tab with a filterable table of every request made by the crawl, with request and response viewers below"></a>
-<br><sub><b>Logger</b><br>A complete, filterable record of every request Open Suite and the scan engine make, newest first and tagged by the tool that sent it.</sub>
+<br><sub><b>Logger</b><br>A complete, filterable record of every request DineriSuite and the scan engine make, newest first and tagged by the tool that sent it.</sub>
 </td>
 </tr>
 </table>
 
 More screenshots are on the
-[project site](https://scottsturrock.github.io/open-suite/#screenshots).
+[project site](https://erraydineri.github.io/dinerisuite/#screenshots).
 
-## Help build Open Suite
+## Help build DineriSuite
 
-Open Suite is a community project and contributions are welcome. If you can fix a
+DineriSuite is a community project and contributions are welcome. If you can fix a
 bug, patch a rough edge, sharpen the UI, add a feature or improve the docs, your
 contribution is wanted. You do not need permission to improve it.
 
 - Every change is reviewed, merged and **credited** to its author.
 - One-line fixes are as welcome as whole new features.
 - Bug reports and concrete ideas help too.
-- Found a security problem in Open Suite itself? [SECURITY.md](SECURITY.md)
+- Found a security problem in DineriSuite itself? [SECURITY.md](SECURITY.md)
   explains how to report it privately.
 
-If Open Suite is useful to you, star the repository (button at the top) and
+If DineriSuite is useful to you, star the repository (button at the top) and
 share it. See [CONTRIBUTING.md](CONTRIBUTING.md) to get started, then open an issue or
 a pull request.
 
 ## Roadmap
 
-Open Suite is built in the open, and so is its to-do list. Every feature that is
+DineriSuite is built in the open, and so is its to-do list. Every feature that is
 laid out in the interface but not finished behind it yet is in
 **[ROADMAP.md](ROADMAP.md)**, each with a stable reference code such as
 `OT-EXT-SCANCHECK`. The list is short: the tools themselves are built, and what
@@ -133,16 +133,16 @@ credit. To discuss a feature or ask for it to be prioritised, open an issue.
 
 There are no AI features on the roadmap, by design. A security tool runs in
 environments where sending traffic to a third-party model is not acceptable, so
-Open Suite ships none and will not add any.
+DineriSuite ships none and will not add any.
 
 ## Scanning and detection
 
-Point Open Suite at a target and it crawls the application, maps what it finds, and
+Point DineriSuite at a target and it crawls the application, maps what it finds, and
 audits it for real vulnerabilities: injection, cross-site scripting, broken access
 control, information disclosure, misconfiguration and more. Findings land in a
 clear issue view with the request, response and the matched evidence highlighted,
 ready to triage or hand straight to a developer. The detection is built on the
-proven OWASP ZAP engine, so what Open Suite reports holds up.
+proven OWASP ZAP engine, so what DineriSuite reports holds up.
 
 Choose how hard a scan digs with a scan configuration: Lightweight, Fast,
 Balanced or Deep. Every tier tests the same ground, so they differ only in how
@@ -195,7 +195,7 @@ and the report lists the findings site by site.
 | **Target** | Site map tree with a padlock per host, a full filter, and the suite-wide scope (URL prefixes, or regex rules) that governs every tool and binds the scan engine |
 | **Proxy** | Intercept, filtered HTTP history, WebSocket capture, HTTP and WebSocket match and replace, per-host certificate authority |
 | **Scanner** | Crawl and audit a target, or audit a single request from any history. Scans stay logged in with your browser's session or a login of their own, sent on the scanner's requests only, and watch the session with checks you verify against the application. A live view shows the crawl as it runs, and the audit items table shows the rules run on each address. Configure the engine's active and passive rules (enable, disable, threshold) |
-| **Logger** | A complete record of every request Open Suite and the engine make |
+| **Logger** | A complete record of every request DineriSuite and the engine make |
 | **Intruder** | Four attack types with payload sets and processing |
 | **Repeater** | Edit and reissue a request, one numbered tab at a time |
 | **Collaborator** | Out-of-band interaction capture for blind vulnerabilities |
@@ -209,7 +209,7 @@ Right-click any request or response to send it between tools. Settings for every
 tool live in one Settings dialog (the gear in the top bar), including session
 handling rules, the testing browser and the scan configuration library.
 
-Open or create a project when Open Suite starts, kick off a crawl-and-audit scan
+Open or create a project when DineriSuite starts, kick off a crawl-and-audit scan
 through a step-by-step wizard, and let in-scope proxy traffic be passively
 audited as you browse.
 
@@ -218,21 +218,21 @@ audited as you browse.
 Download the one file and run it. There is nothing to install: the AppImage
 carries its own Java runtime, the scan engine and the testing browser inside it.
 
-**[Download the latest AppImage](https://github.com/scottsturrock/open-suite/releases/latest/download/opensuite-x86_64.appimage)** - this link always points at the newest release.
+**[Download the latest AppImage](https://github.com/ErrayDineri/dinerisuite/releases/latest/download/dinerisuite-x86_64.appimage)** - this link always points at the newest release.
 
 Linux does not let a freshly downloaded file run until you allow it, so the
 first time you need to mark it runnable. The quickest way, no terminal needed:
 
-1. Right-click the downloaded **opensuite-x86_64.appimage** and choose **Properties**.
+1. Right-click the downloaded **dinerisuite-x86_64.appimage** and choose **Properties**.
 2. On the **Permissions** tab, tick **Allow executing file as a program**.
-3. Close, then **double-click** the file to launch Open Suite.
+3. Close, then **double-click** the file to launch DineriSuite.
 
 Prefer the terminal? Three lines do the same:
 
 ```
-wget https://github.com/scottsturrock/open-suite/releases/latest/download/opensuite-x86_64.appimage
-chmod +x opensuite-x86_64.appimage
-./opensuite-x86_64.appimage
+wget https://github.com/ErrayDineri/dinerisuite/releases/latest/download/dinerisuite-x86_64.appimage
+chmod +x dinerisuite-x86_64.appimage
+./dinerisuite-x86_64.appimage
 ```
 
 The download is complete: the Java runtime, the scan engine and the testing
@@ -242,28 +242,28 @@ later.
 
 ### macOS (Apple Silicon)
 
-**[Download the latest Mac disk image](https://github.com/scottsturrock/open-suite/releases/latest/download/opensuite-macos-arm64.dmg)**
-(macOS 12 or later, Apple Silicon). Open it and drag **Open Suite** to
+**[Download the latest Mac disk image](https://github.com/ErrayDineri/dinerisuite/releases/latest/download/dinerisuite-macos-arm64.dmg)**
+(macOS 12 or later, Apple Silicon). Open it and drag **DineriSuite** to
 Applications. Like the AppImage it carries its own Java runtime, the scan
 engine and the browser.
 
 The app is signed but not notarised by Apple, so macOS refuses the first start
 once. Open **System Settings > Privacy & Security**, click **Open Anyway** beside
-the note about Open Suite, and confirm; it starts normally from then on.
+the note about DineriSuite, and confirm; it starts normally from then on.
 
 On a Mac, Cmd does what Ctrl does in every shortcut, and the menus sit in the
 window under the system title bar (Settings > User interface > Display can merge
-them into Open Suite's own title bar instead).
+them into DineriSuite's own title bar instead).
 
 The Mac version is new. If something does not work on your Mac, please
-[open an issue](https://github.com/scottsturrock/open-suite/issues) and say which
+[open an issue](https://github.com/ErrayDineri/dinerisuite/issues) and say which
 Mac and macOS version you have.
 
 ### Windows (64-bit)
 
-**[Download the latest Windows zip](https://github.com/scottsturrock/open-suite/releases/latest/download/opensuite-windows-x64.zip)**
-(Windows 10 or 11, 64-bit). Unpack it anywhere and run **OpenSuite.exe** in the
-**OpenSuite** folder. Nothing is installed: like the AppImage it carries its own
+**[Download the latest Windows zip](https://github.com/ErrayDineri/dinerisuite/releases/latest/download/dinerisuite-windows-x64.zip)**
+(Windows 10 or 11, 64-bit). Unpack it anywhere and run **DineriSuite.exe** in the
+**DineriSuite** folder. Nothing is installed: like the AppImage it carries its own
 Java runtime, the scan engine and the browser, and it runs from wherever the
 folder is.
 
@@ -271,12 +271,12 @@ The program is not signed, so Windows SmartScreen asks once before the first
 start. Click **More info**, then **Run anyway**; it starts normally from then on.
 
 The Windows version is new. If something does not work on your machine, please
-[open an issue](https://github.com/scottsturrock/open-suite/issues) and say which
+[open an issue](https://github.com/ErrayDineri/dinerisuite/issues) and say which
 Windows version you have.
 
 The fastest way to test a target is the built-in browser: on the **Proxy** tab
 click **open browser**. It launches a bundled Chromium in an isolated profile,
-already routed through the proxy and already trusting Open Suite's certificate
+already routed through the proxy and already trusting DineriSuite's certificate
 authority, so there is nothing to configure and no certificate to install.
 
 ## Build from source
@@ -308,14 +308,14 @@ only on the build host. See `DEPENDENCIES.md`.
 ## FAQ
 
 **Is there a free, open-source alternative to Burp Suite?**
-Yes. Open Suite gives you the intercepting-proxy workflow Burp users know, with Proxy,
+Yes. DineriSuite gives you the intercepting-proxy workflow Burp users know, with Proxy,
 Repeater, Intruder, Collaborator, Sequencer, Decoder and Comparer, under the AGPL-3.0
 with no paid tier and no feature gate.
 
-**What is the difference between Open Suite and OWASP ZAP?**
-Open Suite uses the OWASP ZAP engine for crawling and scanning, and puts a familiar,
+**What is the difference between DineriSuite and OWASP ZAP?**
+DineriSuite uses the OWASP ZAP engine for crawling and scanning, and puts a familiar,
 Burp-style interface and workflow on top of it. If you trust ZAP's detection but want
-a proxy-first workspace, Open Suite is that front end.
+a proxy-first workspace, DineriSuite is that front end.
 
 **Does it have Repeater, Intruder and a Collaborator?**
 Yes, along with HTTP history, a target site map and scope, a sequencer, a decoder, a
@@ -327,7 +327,7 @@ Each download needs nothing installed: the Java runtime, the scan engine and the
 testing browser are inside it.
 
 **How much memory does it use?**
-The figure at the bottom right of the window is the total for everything Open Suite
+The figure at the bottom right of the window is the total for everything DineriSuite
 runs: the application, the scan engine, the browsers it starts and any scan data held
 in memory, shown against the memory of the computer. Hover over it for each part.
 
@@ -342,18 +342,18 @@ Project size shows where the bytes go, and Project > Save copy writes a smaller 
 with in-scope items only or fewer tools.
 
 **Is it really free?**
-Yes. Open Suite is released under the GNU AGPL v3.0. Every capability is open, with
+Yes. DineriSuite is released under the GNU AGPL v3.0. Every capability is open, with
 nothing reserved for a paid edition.
 
 ## Licence
 
-Open Suite is released under the **GNU Affero General Public License v3.0**. You are
+DineriSuite is released under the **GNU Affero General Public License v3.0**. You are
 free to use, study, modify and share it; if you distribute a modified version or
 run one as a network service, you release your changes under the same licence, so
 improvements stay open for everyone. The full text is in [LICENSE](LICENSE).
 
 ---
 
-<sub>Open Suite is independent open-source software. It bundles third-party
+<sub>DineriSuite is independent open-source software. It bundles third-party
 open-source components under their respective licences; see
 [CREDITS.md](CREDITS.md).</sub>

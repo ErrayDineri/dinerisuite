@@ -1,4 +1,4 @@
-# Open Suite module contract
+# DineriSuite module contract
 
 Source root `src` in the repository root. Compile check, from the repository
 root: `javac -d build -cp "lib/*:build" $(find src -name '*.java')`
@@ -9,7 +9,7 @@ BouncyCastle and Brotli jars vendored under `lib/`.
 ## Implement this
 
 ```java
-package opensuite.core;
+package dinerisuite.core;
 public interface ToolModule {
     String name();                       // lower-case tab caption; read once when an extension loads
     ToolModule.Tab[] tabs();             // one entry = no inner tab bar
@@ -24,7 +24,7 @@ public interface ToolModule {
 }
 ```
 
-## opensuite.core.SuiteContext  (passed to init)
+## dinerisuite.core.SuiteContext  (passed to init)
 
 ```java
 MessageStore store();        Scope scope();       Settings settings();
@@ -52,12 +52,12 @@ Every `add...Listener` (`addIssueListener`, `addTaskListener`, `addAlertListener
 
 A jar added under Extensions > Installed runs the same contract, with one more
 rule: none of its methods is called on the event thread. It gets a thread of
-its own, `opensuite-ext-<name>`, and every call into it, and every event the
+its own, `dinerisuite-ext-<name>`, and every call into it, and every event the
 suite raises for it, is made there, one at a time.
 
 - The entry point is the one class that implements `ToolModule` with a public
-  constructor with no arguments; of several, `META-INF/services/opensuite.core.ToolModule`
-  names the one to run. Its package is outside `opensuite`.
+  constructor with no arguments; of several, `META-INF/services/dinerisuite.core.ToolModule`
+  names the one to run. Its package is outside `dinerisuite`.
 - `tabs()` and `menus()` build their components before anything is on screen.
   Anything that has to happen on the event thread is posted there with
   `SwingUtilities.invokeLater`.
@@ -77,17 +77,17 @@ suite raises for it, is made there, one at a time.
   suite's own classes. It is checked when it is saved, and one that holds a
   class of the extension's own is left out.
 - The extension has a class loader of its own, which tries its own jar and the
-  library folder before the suite; `java.*` and `opensuite.*` always come from
+  library folder before the suite; `java.*` and `dinerisuite.*` always come from
   the suite.
 - Remove unregisters what the extension registered, interrupts its thread,
   waits five seconds and closes its loader. A thread that will not stop is
   left running, with its loader kept, until the suite restarts; its row stays
   to say so until the thread has ended.
-- The list of extensions is `~/.opensuite/extensions.tsv`; they load again at
+- The list of extensions is `~/.dinerisuite/extensions.tsv`; they load again at
   startup when "Automatically reload extensions on startup" and the row's
   Auto-reload box are both ticked.
 
-## opensuite.core.HttpMessage
+## dinerisuite.core.HttpMessage
 
 Always retains raw bytes; parsing is advisory.
 ```java
@@ -102,13 +102,13 @@ int statusCode();  String statusText();  String contentType();  String mimeType(
 List<Param> parameters();  boolean hasParameters();
 ```
 
-`opensuite.core.Param`: `String name(); String value(); Param.Type type(); int nameStart(); int nameEnd(); int valueStart(); int valueEnd(); String typeLabel();`
+`dinerisuite.core.Param`: `String name(); String value(); Param.Type type(); int nameStart(); int nameEnd(); int valueStart(); int valueEnd(); String typeLabel();`
 `Param.Type` = URL, BODY, COOKIE, MULTIPART, XML, JSON, HEADER.
 
-## opensuite.core.HttpService
+## dinerisuite.core.HttpService
 `new HttpService(String host,int port,boolean secure)`; `host() port() secure() protocol() url()`; `HttpService.parse(String url)`.
 
-## opensuite.core.HttpClient
+## dinerisuite.core.HttpClient
 ```java
 HttpClient.Options o = new HttpClient.Options();
   // connectTimeoutMs readTimeoutMs updateContentLength unpackGzip followRedirects maxRedirects
@@ -116,27 +116,27 @@ HttpClient.Result r = new HttpClient().send(svc, requestMessage, o);
   // r.ok() r.response (HttpMessage) r.error (String) r.millis r.remoteIp r.redirectsFollowed
 ```
 
-## opensuite.core.LogEntry
+## dinerisuite.core.LogEntry
 `number() tool() service() request() response() time() url() pathAndQuery() status() responseLen() mimeType() title() error() durationMillis() notes() highlight() edited() remoteIp()`
 setters: `setResponse setRequest setError setDurationMillis setNotes setHighlight setEdited setRemoteIp`.
 Construct: `new LogEntry(String tool, HttpService svc, HttpMessage request)`.
 
-## opensuite.core.MessageStore
+## dinerisuite.core.MessageStore
 `add(LogEntry) all() size() get(i) clear() remove(e) replaceAll(list) addListener(MessageStore.Listener)`
 `interface Listener { void entryAdded(LogEntry e); void entryUpdated(LogEntry e); }`
 
-## opensuite.core.WebSocketStore
+## dinerisuite.core.WebSocketStore
 `add(WebSocketMessage) all() recent(n) size() get(i) clear() replaceAll(list) addListener(WebSocketStore.Listener)`
 `interface Listener { void messageAdded(WebSocketMessage m); default messageRemoved(m) reloaded(list) }`
 
-## opensuite.core.Scope
+## dinerisuite.core.Scope
 `boolean isInScope(HttpService svc, String path)`, `isInScope(LogEntry)`, `include()`, `exclude()` (List<Scope.Rule>), `includeUrl(svc,path,wholeHost)`, `excludeUrl(...)`.
 
-## opensuite.core.Bytes
+## dinerisuite.core.Bytes
 `indexOf concat slice str(byte[]) bytes(String) lines(String) isPrintableText toHex`
 `Bytes.str` / `Bytes.bytes` use ISO-8859-1 so byte round-trips are lossless. Use them, never `new String(b)`.
 
-## opensuite.ui.Ui  (use these so everything looks consistent)
+## dinerisuite.ui.Ui  (use these so everything looks consistent)
 ```java
 Ui.PLAIN Ui.BOLD Ui.MONO Ui.HEADING            // fonts
 Ui.ACCENT Ui.GRID Ui.ERROR_RED Ui.ZEBRA        // colours
@@ -148,7 +148,7 @@ Ui.filterBar(JButton, comps...)                  // shared-height filter or sear
 Ui.styleTable(JTable) Ui.setWidths(JTable,int...) Ui.scroll(Component) Ui.truncate(s,max)
 ```
 
-## opensuite.ui.MessageEditor
+## dinerisuite.ui.MessageEditor
 ```java
 new MessageEditor(ctx, MessageEditor.REQUEST, editable)    // views: raw params headers hex
 new MessageEditor(ctx, MessageEditor.RESPONSE, editable)   // views: raw headers hex render
@@ -159,7 +159,7 @@ void addActionProvider(ActionProvider p);  JPopupMenu buildMenu();  void selectV
 ```
 It already provides the "send to <tool>" menu from `ctx.sinkNames()`.
 
-## opensuite.ui.OptionsPage
+## dinerisuite.ui.OptionsPage
 ```java
 OptionsPage p = new OptionsPage();
 p.section("heading", component1, component2, ...);   // stacked, rule between sections
@@ -168,11 +168,11 @@ OptionsPage.fieldRow("label", jTextField, "suffix");
 OptionsPage.indent(component, px);
 ```
 
-## opensuite.ui.ScopeEditor
+## dinerisuite.ui.ScopeEditor
 `new ScopeEditor(ctx, ctx.scope())` or any other Scope instance.
 
 ## Rules
-- Package per tool: `opensuite.decoder`, `opensuite.comparer`, etc. One public class implementing `ToolModule`.
+- Package per tool: `dinerisuite.decoder`, `dinerisuite.comparer`, etc. One public class implementing `ToolModule`.
 - No `System.exit`, no static mutable singletons, no printing to stdout.
 - Long work goes on a background thread; touch Swing only via `SwingUtilities.invokeLater`.
 - Register a sink in `init` if your tool can receive messages: `ctx.registerSink("decoder", (svc,req,resp,cap) -> {...})`.

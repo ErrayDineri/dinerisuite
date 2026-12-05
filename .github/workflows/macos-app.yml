@@ -31,7 +31,7 @@ jobs:
       - name: Fetch the pinned JDK, scan engine and browser
         run: ./fetch-jdk.sh && ./fetch-zap.sh && ./fetch-browser.sh
 
-      - name: Package OpenSuite.app and the disk image
+      - name: Package DineriSuite.app and the disk image
         run: ./package-macos.sh
 
       - name: Test the app end to end
@@ -41,8 +41,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: opensuite-macos-arm64
-          path: dist/opensuite-macos-arm64.dmg
+          name: dinerisuite-macos-arm64
+          path: dist/dinerisuite-macos-arm64.dmg
           retention-days: 14
 
       - name: Attach to the release
@@ -52,5 +52,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ inputs.release }}
         run: |
-          gh release upload "$RELEASE" dist/opensuite-macos-arm64.dmg --repo "$GITHUB_REPOSITORY" --clobber
-          { sha256sum dist/opensuite-macos-arm64.dmg 2>/dev/null || shasum -a 256 dist/opensuite-macos-arm64.dmg; } | tee -a "$GITHUB_STEP_SUMMARY"
+          gh release upload "$RELEASE" dist/dinerisuite-macos-arm64.dmg --repo "$GITHUB_REPOSITORY" --clobber
+          { sha256sum dist/dinerisuite-macos-arm64.dmg 2>/dev/null || shasum -a 256 dist/dinerisuite-macos-arm64.dmg; } | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,4 +1,4 @@
-# Pinned versions of the tools Open Suite bundles or vendors, and the sha256 of
+# Pinned versions of the tools DineriSuite bundles or vendors, and the sha256 of
 # every artifact the fetch scripts download. This is the single source of
 # truth: the fetch scripts install exactly these bytes, and tools/
 # check-updates.sh compares versions against upstream. Bump a version and its
@@ -48,7 +48,7 @@ ZAP_ADDON_COMMONLIB_SHA256=6450205e07248c20e9c8de185268cf1cd571f3cec7f7c0e5d1017
 ZAP_ADDON_ASCANRULES_BETA_SHA256=81e84d592b1f7ad803470bcc8d8b659d4f7e21370546a482b606207e57a7db69
 ZAP_ADDON_PSCANRULES_BETA_SHA256=a979f7cd5d8be10e0338b417e006ec1e2f6ec79101010d570ddb5199892e921b
 
-# Portable JDK used to compile Open Suite and build the AppImage runtime.
+# Portable JDK used to compile DineriSuite and build the AppImage runtime.
 # Temurin is built on an old glibc, so the AppImage runs on mainstream Linux.
 # The full release (not just the major) is pinned, plus the tarball's sha256,
 # so every machine fetches the same bytes.
@@ -75,6 +75,6 @@ ZAP_ADDON_ZEST=48.14.0
 ZAP_ADDON_ZEST_SHA256=27a8833d3d692c8e18337d2133e983956fe25ba920be0639d3067069cea50051
 ZAP_ADDON_AUTHHELPER=0.44.0
 ZAP_ADDON_AUTHHELPER_SHA256=40a52308a5d40074222f1d669712c7f59e0d9a35a948b5bb7f8e00057c01f5a0
-# Open Suite's own engine add-on (engine-addon/), built by tools/build-gate.sh.
+# DineriSuite's own engine add-on (engine-addon/), built by tools/build-gate.sh.
 # Raise this whenever its source changes, so unpacked engines are replaced.
-OPENSUITE_GATE_VERSION=5
+DINERISUITE_GATE_VERSION=5

@@ -21,8 +21,8 @@ echo "Compiling..."
 SRCS=(); while IFS= read -r f; do SRCS+=("$f"); done < <(find src -name '*.java')
 javac -d build -cp "lib/*${S}build" "${SRCS[@]}"
 echo "Copying resources..."
-mkdir -p build/opensuite/ui/icons
-cp src/opensuite/ui/icons/*.png build/opensuite/ui/icons/ 2>/dev/null || true
+mkdir -p build/dinerisuite/ui/icons
+cp src/dinerisuite/ui/icons/*.png build/dinerisuite/ui/icons/ 2>/dev/null || true
 echo "Unpacking BouncyCastle into the jar..."
 cd build
 for j in ../lib/*.jar; do jar xf "$j"; done
@@ -30,6 +30,6 @@ rm -rf META-INF/*.SF META-INF/*.DSA META-INF/*.RSA 2>/dev/null || true
 cd ..
 MANIFEST="$(mktemp)"
 trap 'rm -f "$MANIFEST"' EXIT
-echo "Main-Class: opensuite.ui.Main" > "$MANIFEST"
-jar cfm dist/opensuite.jar "$MANIFEST" -C build .
-echo "Built dist/opensuite.jar ($(du -h dist/opensuite.jar | cut -f1))"
+echo "Main-Class: dinerisuite.ui.Main" > "$MANIFEST"
+jar cfm dist/dinerisuite.jar "$MANIFEST" -C build .
+echo "Built dist/dinerisuite.jar ($(du -h dist/dinerisuite.jar | cut -f1))"

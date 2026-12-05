@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Build a single-file, self-contained Open Suite AppImage for Linux.
+# Build a single-file, self-contained DineriSuite AppImage for Linux.
 #
-# The result (dist/opensuite-x86_64.appimage) bundles a Java runtime and the scan
+# The result (dist/dinerisuite-x86_64.appimage) bundles a Java runtime and the scan
 # engine, so a user downloads one file and runs it, with nothing installed, no
 # Java, no terminal. It works across distributions.
 #
@@ -22,13 +22,13 @@ export PATH="$DIR/jdk/bin:$PATH"
 
 echo ">> building the self-contained release jar"
 ./release.sh
-JAR="$(ls -t dist/opensuite_*.jar | head -1)"
+JAR="$(ls -t dist/dinerisuite_*.jar | head -1)"
 JARNAME="$(basename "$JAR")"
 
 # appimagetool is executed as part of this build, so it is fetched pinned to
 # the version and sha256 in tools/versions and cached per version under
-# ~/.cache/opensuite. An unverified download is never run.
-AIT="$HOME/.cache/opensuite/appimagetool-x86_64-${APPIMAGETOOL_VERSION}.AppImage"
+# ~/.cache/dinerisuite. An unverified download is never run.
+AIT="$HOME/.cache/dinerisuite/appimagetool-x86_64-${APPIMAGETOOL_VERSION}.AppImage"
 if [ ! -x "$AIT" ]; then
     echo ">> fetching appimagetool ${APPIMAGETOOL_VERSION}"
     mkdir -p "$(dirname "$AIT")"
@@ -58,22 +58,22 @@ rm -rf build/runtime/lib/src.zip build/runtime/include build/runtime/man \
        build/runtime/demo build/runtime/sample build/runtime/jmods
 
 echo ">> jpackage: self-contained app image using that runtime"
-jpackage --type app-image --name OpenSuite \
-    --input build/otin --main-jar "$JARNAME" --main-class opensuite.ui.Main \
-    --icon src/opensuite/ui/icons/opensuite_256.png \
+jpackage --type app-image --name DineriSuite \
+    --input build/otin --main-jar "$JARNAME" --main-class dinerisuite.ui.Main \
+    --icon src/dinerisuite/ui/icons/dinerisuite_256.png \
     --runtime-image build/runtime --java-options "-XX:MaxRAMPercentage=50 -XX:+UseG1GC -XX:G1PeriodicGCInterval=300000" \
     --dest build/appimage
 
 echo ">> assembling AppDir (with a scale-probing launcher)"
 rm -rf AppDir
 mkdir -p AppDir/usr
-cp -a build/appimage/OpenSuite/. AppDir/usr/
-cp src/opensuite/ui/icons/opensuite_256.png AppDir/opensuite.png
+cp -a build/appimage/DineriSuite/. AppDir/usr/
+cp src/dinerisuite/ui/icons/dinerisuite_256.png AppDir/dinerisuite.png
 
 # The browser is part of the product: a scan crawls with it, logins are recorded
 # in it, and Open browser starts it. It travels inside the AppImage, with the
 # driver that steers it, so all of that works on first start and without a
-# network. Open Suite looks for browser/ beside the folder its jar is in.
+# network. DineriSuite looks for browser/ beside the folder its jar is in.
 if [ ! -x browser/chrome-linux/chrome ] || [ ! -x browser/chromedriver ]; then
     echo "browser/ is missing or incomplete. Run ./fetch-browser.sh first." >&2
     exit 1
@@ -105,26 +105,26 @@ if [ -z "${_JAVA_AWT_WM_NONREPARENTING+x}" ]; then
     esac
   done
 fi
-SCALE="$("$HERE/usr/bin/OpenSuite" --print-scale 2>/dev/null | tr -d '[:space:]')"
+SCALE="$("$HERE/usr/bin/DineriSuite" --print-scale 2>/dev/null | tr -d '[:space:]')"
 case "$SCALE" in
-  1.25|1.5|2|2.0|3|3.0) export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-Dsun.java2d.uiScale=$SCALE -Dopensuite.scaled=$SCALE" ;;
+  1.25|1.5|2|2.0|3|3.0) export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-Dsun.java2d.uiScale=$SCALE -Ddinerisuite.scaled=$SCALE" ;;
 esac
 # Settings > Suite > Performance > Maximum memory usage: a custom limit is left
 # in this file as a number of megabytes. Without it, half of system memory.
-if [ -r "$HOME/.opensuite/memory-mb" ]; then
-  MB="$(tr -cd '0-9' < "$HOME/.opensuite/memory-mb" | cut -c1-7)"
+if [ -r "$HOME/.dinerisuite/memory-mb" ]; then
+  MB="$(tr -cd '0-9' < "$HOME/.dinerisuite/memory-mb" | cut -c1-7)"
   if [ -n "$MB" ] && [ "$MB" -ge 256 ]; then export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-Xmx${MB}m"; fi
 fi
-exec "$HERE/usr/bin/OpenSuite" "$@"
+exec "$HERE/usr/bin/DineriSuite" "$@"
 RUN
 chmod +x AppDir/AppRun
-cat > AppDir/OpenSuite.desktop <<'DESK'
+cat > AppDir/DineriSuite.desktop <<'DESK'
 [Desktop Entry]
 Type=Application
 Name=DineriSuite
 Comment=Open web security testing proxy
-Exec=OpenSuite
-Icon=opensuite
+Exec=DineriSuite
+Icon=dinerisuite
 Categories=Development;Network;Security;
 Terminal=false
 DESK
@@ -133,7 +133,7 @@ DESK
 # afresh on each run, unpinned, and a build fails whenever that fetch does. It
 # is fetched once instead, checked against the sha256 in tools/versions, and
 # kept beside appimagetool, so a release always carries the same known bytes.
-AIR="$HOME/.cache/opensuite/appimage-runtime-x86_64-${APPIMAGE_RUNTIME_SHA256:0:16}"
+AIR="$HOME/.cache/dinerisuite/appimage-runtime-x86_64-${APPIMAGE_RUNTIME_SHA256:0:16}"
 if [ ! -s "$AIR" ]; then
     echo ">> fetching the AppImage runtime"
     mkdir -p "$(dirname "$AIR")"
@@ -151,10 +151,10 @@ fi
 echo ">> packing the AppImage"
 # Packed beside the old file and then moved over it in one step, so a copy of
 # the old one that is running keeps the file it was started from.
-rm -f dist/.opensuite-x86_64.appimage.new
-ARCH=x86_64 "$AIT" --appimage-extract-and-run --runtime-file "$AIR" AppDir dist/.opensuite-x86_64.appimage.new
-mv -f dist/.opensuite-x86_64.appimage.new dist/opensuite-x86_64.appimage
+rm -f dist/.dinerisuite-x86_64.appimage.new
+ARCH=x86_64 "$AIT" --appimage-extract-and-run --runtime-file "$AIR" AppDir dist/.dinerisuite-x86_64.appimage.new
+mv -f dist/.dinerisuite-x86_64.appimage.new dist/dinerisuite-x86_64.appimage
 
 echo
-echo "Built dist/opensuite-x86_64.appimage"
-echo "Run it with:  chmod +x dist/opensuite-x86_64.appimage && ./dist/opensuite-x86_64.appimage"
+echo "Built dist/dinerisuite-x86_64.appimage"
+echo "Run it with:  chmod +x dist/dinerisuite-x86_64.appimage && ./dist/dinerisuite-x86_64.appimage"

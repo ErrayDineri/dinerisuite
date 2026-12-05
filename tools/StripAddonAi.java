@@ -8,7 +8,7 @@ import java.util.zip.*;
 /**
  * Removes the AI-assisted login from the engine's authentication add-on.
  *
- * Open Suite ships no AI features. The add-on that logs a scan in carries an
+ * DineriSuite ships no AI features. The add-on that logs a scan in carries an
  * optional one; switching it off is not enough for networks where such code is
  * not allowed at all, so it is taken out of the file: its classes, the window
  * that offers it, its help pages, its messages, and its entry and change notes in

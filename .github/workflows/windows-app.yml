@@ -34,7 +34,7 @@ jobs:
       - name: Fetch the pinned JDK, scan engine and browser
         run: ./fetch-jdk.sh && ./fetch-zap.sh && ./fetch-browser.sh
 
-      - name: Package OpenSuite.exe and the zip
+      - name: Package DineriSuite.exe and the zip
         run: ./package-windows.sh
 
       - name: Test the app end to end
@@ -45,8 +45,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: opensuite-windows-x64
-          path: dist/opensuite-windows-x64.zip
+          name: dinerisuite-windows-x64
+          path: dist/dinerisuite-windows-x64.zip
           retention-days: 14
 
       - name: Attach to the release
@@ -56,5 +56,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE: ${{ inputs.release }}
         run: |
-          gh release upload "$RELEASE" dist/opensuite-windows-x64.zip --repo "$GITHUB_REPOSITORY" --clobber
-          { sha256sum dist/opensuite-windows-x64.zip 2>/dev/null || shasum -a 256 dist/opensuite-windows-x64.zip; } | tee -a "$GITHUB_STEP_SUMMARY"
+          gh release upload "$RELEASE" dist/dinerisuite-windows-x64.zip --repo "$GITHUB_REPOSITORY" --clobber
+          { sha256sum dist/dinerisuite-windows-x64.zip 2>/dev/null || shasum -a 256 dist/dinerisuite-windows-x64.zip; } | tee -a "$GITHUB_STEP_SUMMARY"
