@@ -17,7 +17,6 @@ import java.util.Map;
  * Extensions > APIs: the extension contract a tool module implements, as a
  * browsable tree on the left and the chosen type's source-style reference on
  * the right. The text here is the live contract from {@code dinerisuite.core};
- * CONTRACT.md in the repository says the same thing in prose.
  */
 public final class ApisPanel extends JPanel {
 

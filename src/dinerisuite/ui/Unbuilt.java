@@ -11,7 +11,7 @@ import java.util.List;
  *
  * <p>DineriSuite lays out the full interface for a feature before the behaviour
  * behind it exists. Every such feature has an entry here, and the entries are
- * what ROADMAP.md and the Roadmap tab under Discover list. A control may also
+ * what the Roadmap tab under Discover lists. A control may also
  * be given the dialog with {@link #attach}: it names the feature, invites the
  * user to contribute it to the project, and offers a copy of a short anchor
  * for their notes. Whole empty areas can embed {@link #panel()} directly.
@@ -70,10 +70,8 @@ public final class Unbuilt {
     }
 
     /**
-     * The roadmap as Markdown, grouped by tool in registry order. ROADMAP.md in
-     * the repository is this text; regenerate it with
-     * {@code java -cp build dinerisuite.ui.Unbuilt ROADMAP.md} after changing the
-     * registry, so the file and the interface never disagree.
+     * The roadmap as Markdown, grouped by tool in registry order. Write it to a
+     * file with {@code java -cp build dinerisuite.ui.Unbuilt ROADMAP.md}.
      */
     public static String markdown() {
         StringBuilder b = new StringBuilder();

@@ -13,7 +13,6 @@ public final class AboutDialog {
     private AboutDialog() {}
 
     private static final String REPO = "https://github.com/ErrayDineri/dinerisuite";
-    private static final String SITE = "https://erraydineri.github.io/dinerisuite/";
 
     public static void show(Component parent) {
         JPanel panel = new JPanel(new BorderLayout(18, 0));
@@ -56,8 +55,6 @@ public final class AboutDialog {
         sb.append("<p>");
         link(sb, accent, REPO, "Source and issues on GitHub");
         link(sb, accent, REPO + "/releases/latest", "Latest release");
-        link(sb, accent, SITE, "Project site");
-        link(sb, accent, REPO + "/blob/main/CONTRIBUTING.md", "How to contribute");
         sb.append("</p>");
         sb.append("<div style='color:").append(muted).append("'>Built by its community. Every contribution is credited.</div>");
         sb.append("</body></html>");

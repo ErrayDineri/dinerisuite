@@ -1,12 +1,7 @@
 #!/usr/bin/env bash
 # Fetch the pinned portable Temurin JDK into jdk/.
 #
-# The AppImage bundles a Java runtime built from this JDK (jlink + jpackage in
-# package-appimage.sh), and the build scripts compile against it. Eclipse Temurin
-# is built on an old glibc (2.17), so the runtime inside the AppImage starts on
-# mainstream Linux, not only on the machine that built it. Building the runtime
-# from a bleeding-edge system JDK (newer glibc) produces an AppImage that quits
-# on older distributions before it can show a window.
+# The build, the tests and the app all run on this JDK.
 #
 # The exact release and its sha256 are pinned in tools/versions, so every
 # machine fetches identical bytes. Re-run after bumping JDK_VERSION and

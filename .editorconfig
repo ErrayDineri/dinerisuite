@@ -1,5 +1,5 @@
 # Editor configuration: https://editorconfig.org
-# Matches the house style described in CONTRIBUTING.md.
+# The project's house style.
 
 root = true
 

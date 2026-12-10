@@ -113,10 +113,8 @@ public class DiscoverTool implements ToolModule {
         cards.setOpaque(false);
         cards.setBorder(Ui.pad(16, 24, 16, 24));
         cards.add(resource("Documentation", "README and guides", Glyphs.book(28, Theme.ICON), Unbuilt.PROJECT_URL + "#readme"));
-        cards.add(resource("Roadmap", "planned features", Glyphs.arrow(28, Theme.ICON, 0), Unbuilt.PROJECT_URL + "/blob/main/ROADMAP.md"));
         cards.add(resource("Issues", "report a bug or request a feature", Glyphs.help(28, Theme.ICON), Unbuilt.PROJECT_URL + "/issues"));
         cards.add(resource("Releases", "download the latest build", Glyphs.export(28, Theme.ICON), Unbuilt.PROJECT_URL + "/releases"));
-        cards.add(resource("Contributing", "how to submit a pull request", Glyphs.github(28, Theme.ICON), Unbuilt.PROJECT_URL + "/blob/main/CONTRIBUTING.md"));
         root.add(cards);
 
         // Discover more: feature tiles.

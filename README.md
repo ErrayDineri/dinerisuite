@@ -46,11 +46,11 @@ Intruder, Repeater and more) that takes on the colours of your desktop.
 <table>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/images/dinerisuite-dashboard.png" alt="The Dashboard: live tasks on the left, the selected task's summary on the right, in DineriSuite's navy and pink">
+<img src="assets/dinerisuite-dashboard.png" alt="The Dashboard: live tasks on the left, the selected task's summary on the right, in DineriSuite's navy and pink">
 <br><sub><b>Dashboard</b>: live tasks, their findings and progress.</sub>
 </td>
 <td width="50%" valign="top">
-<img src="docs/images/dinerisuite-discover.png" alt="The Discover page: the DineriSuite banner, resource cards and feature tiles">
+<img src="assets/dinerisuite-discover.png" alt="The Discover page: the DineriSuite banner, resource cards and feature tiles">
 <br><sub><b>Discover</b>: a getting-started guide and the roadmap.</sub>
 </td>
 </tr>
@@ -89,7 +89,8 @@ DineriSuite is built from source. You need a JDK (`./fetch-jdk.sh` fetches the p
 ./run.sh             # start DineriSuite
 ```
 
-`./install-desktop.sh` adds DineriSuite to your application menu, with its icon.
+`dinerisuite-update` (kept outside the repository, in `~/.local/bin`) tests, builds and installs the app,
+with its menu entry and icon; `dinerisuite` then starts it.
 
 On first start, point your browser at the proxy (127.0.0.1, port 8080), open
 **http://dinerisuite/** and install the certificate authority so HTTPS traffic can be inspected.
@@ -116,9 +117,9 @@ Inside the app, the **System** theme uses your desktop's own colours instead.
 ## ♦ Credits and licence
 
 DineriSuite is based on [Open Suite](https://github.com/scottsturrock/open-suite) and
-its contributors (see [CONTRIBUTORS.md](CONTRIBUTORS.md)), and runs scans with the
+its contributors, and runs scans with the
 [OWASP ZAP](https://www.zaproxy.org/) engine. Bundled components and their licences
-are listed in [CREDITS.md](CREDITS.md) and [DEPENDENCIES.md](DEPENDENCIES.md).
+are listed in [NOTICE.md](NOTICE.md).
 
 Released under the **GNU Affero General Public License v3.0**: you may use, study,
 change and share it, and if you distribute a changed version or run one as a

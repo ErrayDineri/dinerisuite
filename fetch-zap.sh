@@ -4,7 +4,7 @@
 # DineriSuite runs ZAP (Apache 2.0, by the ZAP dev team / Checkmarx) with NO user
 # interface, purely as a headless scan engine on the loopback. Nothing of ZAP is
 # shown to the user; its crawler and active scanner power DineriSuite's own UI. See
-# CREDITS.md for attribution.
+# NOTICE.md for attribution.
 #
 # This fetches the pinned version into engine/. Updating to a new ZAP release is
 # just: bump ZAP_VERSION in tools/versions, re-run this. The Core package is used
