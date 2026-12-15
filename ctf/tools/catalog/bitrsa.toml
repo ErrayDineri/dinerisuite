@@ -1,0 +1,37 @@
+name = "BitRSA"
+category = "crypto"
+description = "RSA attacks: small e, Wiener, factoring, chosen ciphertext, common modulus, common factor, Hastad, Coppersmith, related messages."
+group = "RSA"
+path = "third-party/BitRSA"
+run = "BitRSA.py"
+env = "sage"
+# It imports its own Util, single and multi packages from its folder.
+isolated = false
+# Without a parameters file it asks for n, e, c... and then for the attack to run.
+interactive = true
+workdir = "tool"
+
+[[input]]
+name = "file"
+label = "Parameters (JSON)"
+type = "file"
+flag = "-f"
+optional = true
+
+[[input]]
+name = "public"
+label = "Public key (PEM)"
+type = "file"
+flag = "-pub"
+optional = true
+
+[[input]]
+name = "private"
+label = "Private key (PEM)"
+type = "file"
+flag = "-priv"
+optional = true
+
+[source]
+git = "https://github.com/BitravenS/BitRSA"
+commit = "2bfed52937718cb526f338e15924c2880d1afede"

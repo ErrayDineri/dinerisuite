@@ -20,29 +20,47 @@ public class SuiteFrame extends JFrame implements ToolHost {
     private static final int TAB_ROW_RESERVE = 124;
 
     /**
-     * The main tab strip. The right end of its tab row is kept clear for the
-     * top-right tool icons (browser, console, search, settings), as in the
+     * A category's tab strip. The right end of its tab row is kept clear for
+     * the top-right tool icons (browser, console, search, settings), as in the
      * reference. The reserve is an empty right border, which is what the
      * scrolling tab layout sizes its tab viewport and scroll buttons from; the
      * content area is widened back by the same amount so pages still fill the
      * window. Re-applied on updateUI so it survives a theme switch.
      */
-    private final JTabbedPane tabs = new JTabbedPane() {
-        @Override public void updateUI() {
-            setUI(new dinerisuite.ui.theme.FlatTabbedPaneUI() {
-                @Override protected void installDefaults() {
-                    super.installDefaults();
-                    // The top-level row is white; the selected tab takes the page
-                    // colour. Set here because a layout-policy change reinstalls
-                    // the defaults and would otherwise put the page colour back.
-                    tabPane.setBackground(Theme.CONTENT);
-                    contentBorderInsets = new Insets(contentBorderInsets.top, contentBorderInsets.left,
-                            contentBorderInsets.bottom, -TAB_ROW_RESERVE);
-                }
-            });
-            setBorder(BorderFactory.createEmptyBorder(0, 0, 0, TAB_ROW_RESERVE));
-        }
-    };
+    private static JTabbedPane categoryStrip(dinerisuite.core.Category c) {
+        JTabbedPane strip = new JTabbedPane() {
+            @Override public void updateUI() {
+                setUI(new dinerisuite.ui.theme.FlatTabbedPaneUI() {
+                    @Override protected void installDefaults() {
+                        super.installDefaults();
+                        // The top-level row is white; the selected tab takes the page
+                        // colour. Set here because a layout-policy change reinstalls
+                        // the defaults and would otherwise put the page colour back.
+                        tabPane.setBackground(Theme.CONTENT);
+                        contentBorderInsets = new Insets(contentBorderInsets.top, contentBorderInsets.left,
+                                contentBorderInsets.bottom, -TAB_ROW_RESERVE);
+                    }
+                });
+                setBorder(BorderFactory.createEmptyBorder(0, 0, 0, TAB_ROW_RESERVE));
+            }
+        };
+        strip.setName("category." + c.name().toLowerCase(java.util.Locale.ROOT));
+        strip.setFont(Ui.PLAIN);
+        // One compact row, as in the reference: tabs keep their natural width and
+        // never wrap onto a second row (which would stretch them to fill the
+        // width). On a narrow window the row scrolls instead.
+        strip.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
+        return strip;
+    }
+
+    /** The tools, a tab strip per category, one showing at a time. */
+    private final CategoryDeck deck = new CategoryDeck(SuiteFrame::categoryStrip, CategoryPage::of);
+    /** The category picker down the left edge. */
+    private final CategoryRail rail = new CategoryRail(this::showCategory,
+            c -> { for (String t : deck.titles(c)) if (t.endsWith(DOT)) return true; return false; },
+            deck::toolCount);
+    /** The setting that remembers the category on screen between runs. */
+    private static final String CATEGORY_KEY = "ui.category";
     private final JMenuBar menuBar = new JMenuBar();
     private final List<ToolModule> modules = new ArrayList<>();
     /** Set once {@link #buildUi()} has run, after which tools come and go through {@link #toolAdded} and {@link #toolRemoved}. */
@@ -128,11 +146,6 @@ public class SuiteFrame extends JFrame implements ToolHost {
         if (Taskbar.isTaskbarSupported() && Taskbar.getTaskbar().isSupported(Taskbar.Feature.ICON_IMAGE))
             Taskbar.getTaskbar().setIconImage(AppIcon.images().stream().max(java.util.Comparator.comparingInt(java.awt.image.BufferedImage::getWidth)).orElseThrow());
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
-        tabs.setFont(Ui.PLAIN);
-        // One compact row, as in the reference: tabs keep their natural width and
-        // never wrap onto a second row (which would stretch them to fill the
-        // width). On a narrow window the row scrolls instead.
-        tabs.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
         setLayout(new BorderLayout());
         centreSplit.setTopComponent(buildCenter());
         bottomDock.setOpaque(false);
@@ -141,7 +154,13 @@ public class SuiteFrame extends JFrame implements ToolHost {
         centreSplit.setDividerSize(0);
         centreSplit.setBorder(null);
         centreSplit.setResizeWeight(1.0);
-        add(centreSplit, BorderLayout.CENTER);
+        // The category rail runs the height of the window, beside the tools and
+        // the bottom panel; the status bar spans under both.
+        JPanel body = new JPanel(new BorderLayout());
+        body.setOpaque(false);
+        body.add(rail, BorderLayout.WEST);
+        body.add(centreSplit, BorderLayout.CENTER);
+        add(body, BorderLayout.CENTER);
         add(buildStatusBar(), BorderLayout.SOUTH);
         // The menu merges into the window's own title bar unless Settings >
         // Display says otherwise; then the desktop draws the title bar and the
@@ -353,12 +372,36 @@ public class SuiteFrame extends JFrame implements ToolHost {
 
         // Unread dots: sent-to tools get a dot until they are shown.
         ctx.addSendListener(tool -> SwingUtilities.invokeLater(() -> badgeTool(tool)));
-        tabs.addChangeListener(e -> clearBadge(tabs.getSelectedIndex()));
+        // Whatever comes on screen loses its dot; the rail follows the dots and the category.
+        // A new category is remembered for the next run, and the top-right icons move onto its tab row.
+        deck.addListener(() -> {
+            clearBadge(deck.selectedTool());
+            rail.select(deck.current());
+            rail.refresh();
+            if (deck.current() != shownCategory) {
+                shownCategory = deck.current();
+                ctx.settings().set(CATEGORY_KEY, shownCategory.title());
+                layoutCentre.run();
+            }
+        });
         // A count of what has not been looked at yet, as in "Collaborator (3)": it stays, on
         // whichever tab the user is, until each item has been looked at.
         ctx.addCountListener((tool, n) -> SwingUtilities.invokeLater(() -> countTool(tool, n)));
+
+        // The category last on screen, Web the first time.
+        dinerisuite.core.Category last = dinerisuite.core.Category.named(ctx.settings().get(CATEGORY_KEY, ""));
+        showCategory(last == null ? dinerisuite.core.Category.WEB : last);
         built = true;
     }
+
+    /** Put a category's tab strip on screen, and remember it for the next run. */
+    public void showCategory(dinerisuite.core.Category c) {
+        if (c != null) deck.show(c);
+    }
+    private dinerisuite.core.Category shownCategory;
+
+    /** The category on screen. */
+    public dinerisuite.core.Category currentCategory() { return deck.current(); }
 
     /**
      * A tool that arrives after the window is built: the shell enters it among
@@ -379,8 +422,7 @@ public class SuiteFrame extends JFrame implements ToolHost {
     /** A tool that leaves before the window closes: its tab and menus go, and it is neither saved, restored nor shut down any more. */
     @Override public void toolRemoved(ToolModule m) {
         requireBuiltOnEventThread("toolRemoved");
-        int i = indexOfTool(m.name());
-        if (i >= 0) tabs.remove(i);
+        deck.remove(m.name());
         modules.remove(m);
         ctx.unregisterTool(m);
         buildMenus();
@@ -393,7 +435,10 @@ public class SuiteFrame extends JFrame implements ToolHost {
         if (!SwingUtilities.isEventDispatchThread()) throw new IllegalStateException(call + " must be called on the event thread");
     }
 
-    /** Give one tool its tab: the scanner's go under Settings, one tab alone needs no inner tab bar, and the rest get one. */
+    /**
+     * Give one tool its tab in each of its categories: the scanner's go under
+     * Settings, one tab alone needs no inner tab bar, and the rest get one.
+     */
     private void installTab(ToolModule m) {
         ToolModule.Tab[] mt = m.tabs();
         if ("scanner".equals(m.name())) {
@@ -421,7 +466,7 @@ public class SuiteFrame extends JFrame implements ToolHost {
             SettingsDialog.wireLaunchers(inner);
             comp = inner;
         }
-        tabs.addTab(m.name(), comp);
+        deck.add(m.name(), comp, m.categories());
     }
 
     private void buildMenus() {
@@ -463,15 +508,28 @@ public class SuiteFrame extends JFrame implements ToolHost {
 
         JMenu view = new JMenu("View");
         view.setFont(Ui.PLAIN);
-        addItem(view, "Restore default tab layout", e -> { if (bottomShowing != null) toggleBottom(bottomShowing, null); tabs.setSelectedIndex(0); });
+        addItem(view, "Restore default tab layout", e -> {
+            if (bottomShowing != null) toggleBottom(bottomShowing, null);
+            showCategory(dinerisuite.core.Category.WEB);
+            JTabbedPane web = deck.pane(dinerisuite.core.Category.WEB);
+            if (web.getTabCount() > 0) web.setSelectedIndex(0);
+        });
+        view.addSeparator();
+        // The categories, in the rail's order, then every tool by name.
+        JMenu categories = new JMenu("Category");
+        categories.setFont(Ui.PLAIN);
+        for (dinerisuite.core.Category c : dinerisuite.core.Category.values()) {
+            JMenuItem mi = new JMenuItem(c.title());
+            mi.setFont(Ui.PLAIN);
+            mi.addActionListener(e -> showCategory(c));
+            categories.add(mi);
+        }
+        view.add(categories);
         view.addSeparator();
         // The tools by name, alphabetically, as the reference lists them.
-        java.util.TreeMap<String, Integer> byName = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-        for (int i = 0; i < tabs.getTabCount(); i++) byName.put(capitalise(plainTitle(tabs.getTitleAt(i))), i);
-        for (java.util.Map.Entry<String, Integer> t : byName.entrySet()) {
-            final int idx = t.getValue();
-            addItem(view, t.getKey(), e -> tabs.setSelectedIndex(idx));
-        }
+        java.util.TreeSet<String> byName = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        byName.addAll(deck.names());
+        for (String t : byName) addItem(view, capitalise(t), e -> selectTool(t));
         view.addSeparator();
         // Changing scale relaunches the JVM; the session is written to its
         // project file on the way past, exactly as on exit.
@@ -484,14 +542,17 @@ public class SuiteFrame extends JFrame implements ToolHost {
         JMenuItem smaller = new JMenuItem("Decrease text size");
         smaller.setAccelerator(KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_MINUS, shortcut));
         smaller.addActionListener(e -> relaunchScaled(currentScale() - 0.25));
-        JMenuItem reset = new JMenuItem("Reset text size");
+        double desk = UiScale.detect();
+        JMenuItem reset = new JCheckBoxMenuItem("Follow the desktop (" + Math.round(desk * 100) + "%)", !UiScale.hasSaved());
+        reset.setToolTipText(Ui.tip("The same size as your other apps, following the scale set in the desktop's display settings"));
         reset.setAccelerator(KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_0, shortcut));
-        reset.addActionListener(e -> relaunchScaled(1.0));
+        reset.addActionListener(e -> { StateIO.saveBeforeRestart(ctx); UiScale.followDesktop(Main.launchArgs); });
         for (JMenuItem mi : new JMenuItem[]{ bigger, smaller, reset }) { mi.setFont(Ui.PLAIN); size.add(mi); }
         size.addSeparator();
-        for (double f : new double[]{1.0, 1.25, 1.5, 2.0}) {
+        double now = currentScale();
+        for (double f : new double[]{1.0, 1.25, 1.5, 1.75, 2.0}) {
             final double ff = f;
-            JMenuItem mi = new JMenuItem((int) (f * 100) + "%");
+            JMenuItem mi = new JCheckBoxMenuItem((int) (f * 100) + "%", UiScale.hasSaved() && Math.abs(now - f) < 0.001);
             mi.setFont(Ui.PLAIN);
             mi.addActionListener(e -> relaunchScaled(ff));
             size.add(mi);
@@ -653,21 +714,30 @@ public class SuiteFrame extends JFrame implements ToolHost {
 
         final JLayeredPane layer = new JLayeredPane();
         layer.setLayout(null);
-        layer.add(tabs, JLayeredPane.DEFAULT_LAYER);
+        final JComponent cards = deck.component();
+        layer.add(cards, JLayeredPane.DEFAULT_LAYER);
         layer.add(tools, JLayeredPane.PALETTE_LAYER);
+        // The icons sit on the tab row of whichever category is showing.
+        layoutCentre = () -> {
+            int w = layer.getWidth(), h = layer.getHeight();
+            cards.setBounds(0, 0, w, h);
+            cards.doLayout();
+            JTabbedPane strip = deck.currentPane();
+            strip.doLayout();
+            Dimension ts = tools.getPreferredSize();
+            Rectangle first = strip.getTabCount() > 0 ? strip.getUI().getTabBounds(strip, 0) : null;
+            int rowH = first != null ? first.height : ts.height;
+            tools.setBounds(w - ts.width - 11, Math.max(0, (rowH - ts.height) / 2), ts.width, ts.height);
+            layer.repaint();
+        };
         layer.addComponentListener(new java.awt.event.ComponentAdapter() {
-            @Override public void componentResized(java.awt.event.ComponentEvent e) {
-                int w = layer.getWidth(), h = layer.getHeight();
-                tabs.setBounds(0, 0, w, h);
-                tabs.doLayout();
-                Dimension ts = tools.getPreferredSize();
-                int rowH = tabs.getTabCount() > 0
-                        ? tabs.getUI().getTabBounds(tabs, 0).height : ts.height;
-                tools.setBounds(w - ts.width - 11, Math.max(0, (rowH - ts.height) / 2), ts.width, ts.height);
-            }
+            @Override public void componentResized(java.awt.event.ComponentEvent e) { layoutCentre.run(); }
         });
         return layer;
     }
+
+    /** Lays the centre out again: the category strip to the full size, the top-right icons on its tab row. */
+    private Runnable layoutCentre = () -> { };
 
     /**
      * Launch the bundled browser routed through the proxy, with the CA already
@@ -705,58 +775,45 @@ public class SuiteFrame extends JFrame implements ToolHost {
     /** The command palette: every tool, sub-tab and settings page, searchable. */
     private void openPalette(Component anchor) {
         java.util.Map<String, java.util.List<String>> tools = new java.util.LinkedHashMap<>();
-        for (int i = 0; i < tabs.getTabCount(); i++) {
+        for (String name : deck.names()) {
             java.util.List<String> subs = new java.util.ArrayList<>();
-            if (tabs.getComponentAt(i) instanceof JTabbedPane inner)
+            if (deck.view(name) instanceof JTabbedPane inner)
                 for (int j = 0; j < inner.getTabCount(); j++) subs.add(inner.getTitleAt(j));
-            tools.put(plainTitle(tabs.getTitleAt(i)), subs);
+            tools.put(name, subs);
         }
+        // The categories after the tools: "Go to Crypto". A tool of the same name would win.
+        for (dinerisuite.core.Category c : dinerisuite.core.Category.values())
+            if (!deck.has(c.title())) tools.put(c.title(), java.util.List.of());
         CommandPalette.show(anchor, ctx, tools, (tool, sub) -> {
             selectTool(tool);
-            if (sub != null) {
-                int i = indexOfTool(tool);
-                if (i >= 0 && tabs.getComponentAt(i) instanceof JTabbedPane inner)
-                    for (int j = 0; j < inner.getTabCount(); j++) if (inner.getTitleAt(j).equals(sub)) inner.setSelectedIndex(j);
-            }
+            if (sub != null && deck.view(tool) instanceof JTabbedPane inner)
+                for (int j = 0; j < inner.getTabCount(); j++) if (inner.getTitleAt(j).equals(sub)) inner.setSelectedIndex(j);
         });
     }
 
     // ---- unread badges: a dot after a tool's name when something was sent to it while it was not showing ----
 
     private static final String DOT = " \u2022";
-    private static final java.util.regex.Pattern COUNT = java.util.regex.Pattern.compile(" \\(\\d+\\)$");
-    /** A tab's title without its dot or its count: the tool's name. */
-    static String plainTitle(String t) {
-        if (t.endsWith(DOT)) t = t.substring(0, t.length() - DOT.length());
-        return COUNT.matcher(t).replaceFirst("");
-    }
     private final java.util.Map<String, Integer> toolCounts = new java.util.HashMap<>();
     /** A tool's title with its count of things not yet looked at, when it has one. */
     private String countedTitle(String name) {
         int n = toolCounts.getOrDefault(name, 0);
         return n > 0 ? name + " (" + n + ")" : name;
     }
-    /** Show on a tool's tab how many things in it have not been looked at. */
+    /** Show on a tool's tabs how many things in it have not been looked at. */
     public void countTool(String name, int count) {
-        int i = indexOfTool(name);
-        if (i < 0) return;
+        if (!deck.has(name)) return;
         if (count > 0) toolCounts.put(name, count); else toolCounts.remove(name);
-        boolean dot = tabs.getTitleAt(i).endsWith(DOT);
-        String title = countedTitle(name) + (dot ? DOT : "");
-        if (!title.equals(tabs.getTitleAt(i))) tabs.setTitleAt(i, title);
+        deck.retitle(name, t -> countedTitle(name) + (t.endsWith(DOT) ? DOT : ""));
     }
-    private int indexOfTool(String name) {
-        for (int i = 0; i < tabs.getTabCount(); i++) if (plainTitle(tabs.getTitleAt(i)).equals(name)) return i;
-        return -1;
-    }
-    /** Mark a tool as having unread content, unless it is the one on screen. */
+    /** Mark a tool as having unread content, unless it is the one on screen. The rail dots its categories. */
     public void badgeTool(String name) {
-        int i = indexOfTool(name);
-        if (i < 0 || i == tabs.getSelectedIndex() || tabs.getTitleAt(i).endsWith(DOT)) return;
-        tabs.setTitleAt(i, tabs.getTitleAt(i) + DOT);
+        if (!deck.has(name) || deck.selectedTool().equalsIgnoreCase(name)) return;
+        deck.retitle(name, t -> t.endsWith(DOT) ? t : t + DOT);
     }
-    private void clearBadge(int i) {
-        if (i >= 0 && i < tabs.getTabCount() && tabs.getTitleAt(i).endsWith(DOT)) tabs.setTitleAt(i, countedTitle(plainTitle(tabs.getTitleAt(i))));
+    private void clearBadge(String name) {
+        if (name == null || name.isEmpty()) return;
+        deck.retitle(name, t -> t.endsWith(DOT) ? countedTitle(name) : t);
     }
 
     private void showProxyHelp() {
@@ -782,29 +839,26 @@ public class SuiteFrame extends JFrame implements ToolHost {
 
     public SuiteContext context() { return ctx; }
 
-    /** The name of the tool whose tab is open, in small letters ("proxy"), or empty. */
-    public String selectedTool() {
-        int i = tabs.getSelectedIndex();
-        return i < 0 ? "" : plainTitle(tabs.getTitleAt(i));
-    }
+    /** The name of the tool whose tab is open, in small letters ("proxy"), or empty, as on an empty category's page. */
+    public String selectedTool() { return deck.selectedTool(); }
 
+    /**
+     * Bring a tool on screen by name, in any case ("proxy", "Proxy"): in the
+     * category showing when it is one of the tool's, else in its home
+     * category. A category's name ("Crypto") brings that category up.
+     */
     public void selectTool(String name) {
-        for (int i = 0; i < tabs.getTabCount(); i++) {
-            if (plainTitle(tabs.getTitleAt(i)).equals(name)) { tabs.setSelectedIndex(i); return; }
-        }
+        if (deck.select(name)) return;
+        dinerisuite.core.Category c = dinerisuite.core.Category.named(name);
+        if (c != null) showCategory(c);
     }
 
     public void flashTool(String name) {
-        for (int i = 0; i < tabs.getTabCount(); i++) {
-            if (plainTitle(tabs.getTitleAt(i)).equals(name)) {
-                final int idx = i;
-                tabs.setBackgroundAt(idx, Theme.CONTROL_TINT);
-                Timer t = new Timer(900, e -> tabs.setBackgroundAt(idx, null));
-                t.setRepeats(false);
-                t.start();
-                return;
-            }
-        }
+        if (!deck.has(name)) return;
+        deck.tint(name, Theme.CONTROL_TINT);
+        Timer t = new Timer(900, e -> deck.tint(name, null));
+        t.setRepeats(false);
+        t.start();
     }
 
     private double currentScale() {

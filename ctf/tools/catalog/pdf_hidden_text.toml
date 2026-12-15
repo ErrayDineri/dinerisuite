@@ -1,0 +1,17 @@
+name = "PDF hidden text"
+category = ["forensics", "stego"]
+group = "Forensics"
+description = "Decodes a PDF's text (subset fonts included) and lists the text set apart from the body: another size, another colour, or invisible."
+path = "pdf_hidden_text.py"
+env = "main"
+
+[[input]]
+name = "file"
+label = "PDF (or a file with a PDF inside)"
+type = "file"
+
+[[input]]
+name = "text"
+label = "Also save the whole text to"
+flag = "--text-out"
+optional = true

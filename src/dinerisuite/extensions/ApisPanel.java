@@ -17,7 +17,6 @@ import java.util.Map;
  * Extensions > APIs: the extension contract a tool module implements, as a
  * browsable tree on the left and the chosen type's source-style reference on
  * the right. The text here is the live contract from {@code dinerisuite.core};
- * CONTRACT.md in the repository says the same thing in prose.
  */
 public final class ApisPanel extends JPanel {
 
@@ -297,6 +296,12 @@ public final class ApisPanel extends JPanel {
 
                 /** Force an inner tab bar even with a single tab. */
                 default boolean alwaysTabbed() { return false; }
+
+                /**
+                 * The categories whose tab strip shows this tool (WEB, CRYPTO, FORENSICS,
+                 * REVERSE, PWN, STEGO, OSINT, MISC, UTILITIES); the first is its home.
+                 */
+                default java.util.List<Category> categories() { return java.util.List.of(Category.WEB); }
 
                 /** Where "send to" messages for this tool go, or null for none. Read when an extension is loaded from a jar; a tool built into the suite calls ctx.registerSink in init. */
                 default SuiteContext.MessageSink sink() { return null; }

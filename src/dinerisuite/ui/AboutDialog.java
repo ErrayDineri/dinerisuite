@@ -13,7 +13,6 @@ public final class AboutDialog {
     private AboutDialog() {}
 
     private static final String REPO = "https://github.com/ErrayDineri/dinerisuite";
-    private static final String SITE = "https://erraydineri.github.io/dinerisuite/";
 
     public static void show(Component parent) {
         JPanel panel = new JPanel(new BorderLayout(18, 0));
@@ -43,7 +42,7 @@ public final class AboutDialog {
         StringBuilder sb = new StringBuilder();
         sb.append("<html><body style='font-family:Dialog;font-size:12pt;width:380px'>");
         sb.append("<div style='font-size:16pt;font-weight:bold'>DineriSuite</div>");
-        sb.append("<p>An open-source web security testing suite built around an intercepting proxy.</p>");
+        sb.append("<p>An open-source CTF toolkit, sorted by category. Its Web tools are built around an intercepting proxy.</p>");
         sb.append("<table cellpadding='1' cellspacing='0'>");
         row(sb, "Build", Main.VERSION);
         row(sb, "Scan engine", engineVersion());
@@ -56,8 +55,6 @@ public final class AboutDialog {
         sb.append("<p>");
         link(sb, accent, REPO, "Source and issues on GitHub");
         link(sb, accent, REPO + "/releases/latest", "Latest release");
-        link(sb, accent, SITE, "Project site");
-        link(sb, accent, REPO + "/blob/main/CONTRIBUTING.md", "How to contribute");
         sb.append("</p>");
         sb.append("<div style='color:").append(muted).append("'>Built by its community. Every contribution is credited.</div>");
         sb.append("</body></html>");

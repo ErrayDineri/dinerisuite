@@ -1,0 +1,24 @@
+name = "Layer carver"
+category = ["forensics", "stego"]
+group = "Forensics"
+description = "Finds the files inside a file by parsing each format's structure (ICO, PNG, JPEG, PDF, MP4, HTML, ZIP and Office documents), and carves each one out so ordinary programs open it."
+path = "layers.py"
+env = "main"
+
+[[input]]
+name = "file"
+label = "File"
+type = "file"
+
+[[input]]
+name = "out"
+label = "Carve into"
+flag = "--out"
+default = "output/layers"
+optional = true
+
+[[input]]
+name = "map"
+label = "Only print the map, carve nothing"
+type = "switch"
+flag = "--no-carve"

@@ -23,9 +23,11 @@ javac -d build -cp "lib/*${S}build" "${SRCS[@]}"
 echo "Copying resources..."
 mkdir -p build/dinerisuite/ui/icons
 cp src/dinerisuite/ui/icons/*.png build/dinerisuite/ui/icons/ 2>/dev/null || true
-echo "Unpacking BouncyCastle into the jar..."
+echo "Unpacking the libraries into the jar..."
 cd build
 for j in ../lib/*.jar; do jar xf "$j"; done
+# A library jar may carry a module-info.class at its root: on the class path it means nothing, and it is not the app's.
+rm -f module-info.class
 rm -rf META-INF/*.SF META-INF/*.DSA META-INF/*.RSA 2>/dev/null || true
 cd ..
 MANIFEST="$(mktemp)"

@@ -18,6 +18,12 @@ public final class UiScale {
     private static final String PREF_NODE = "dinerisuite.v1";
     private static final String PREF_KEY = "ui.scale";
     public static final double MIN = 0.75, MAX = 3.0;
+    /**
+     * Where the running scale came from, as run.sh or a relaunch tells it:
+     * "desktop" (the desktop's own scale), "saved" (chosen in the app),
+     * "flag" or "explicit" (given for this launch).
+     */
+    public static final String SOURCE = "dinerisuite.scaleSource";
 
     /**
      * The scale to use: the launch flag, else the saved preference, else a
@@ -36,7 +42,45 @@ public final class UiScale {
     }
 
     /**
-     * A sensible scale for this display, used on first run.
+     * The scale the desktop asks applications to draw at, so the suite looks
+     * the same size as every other app; 0 when the desktop does not say.
+     *
+     * <p>KDE Plasma on Wayland keeps it as the scale X11 applications draw at
+     * themselves ({@code kwinrc [Xwayland] Scale}): Java runs under XWayland,
+     * so that is exactly the number meant for it, and it is the exact value
+     * (1.45), not a rounded DPI. Other desktops publish their text DPI over
+     * XSETTINGS (96 is 100%).
+     */
+    public static double desktop() {
+        if (dinerisuite.core.Os.MAC || dinerisuite.core.Os.WINDOWS) return 0;
+        String config = System.getenv("XDG_CONFIG_HOME");
+        java.nio.file.Path kwinrc = (config == null || config.isBlank()
+                ? java.nio.file.Path.of(System.getProperty("user.home"), ".config") : java.nio.file.Path.of(config)).resolve("kwinrc");
+        double kde = xwaylandScale(kwinrc);
+        if (kde > 0) return kde;
+        try {
+            Object dpi = java.awt.Toolkit.getDefaultToolkit().getDesktopProperty("gnome.Xft/DPI");
+            if (dpi instanceof Integer i && i > 0) return Math.round(i / 1024.0 / 96.0 * 20) / 20.0;
+        } catch (Exception ignored) { }
+        return 0;
+    }
+
+    /** KWin's scale for X11 applications, from its config file; 0 when it has none. */
+    static double xwaylandScale(java.nio.file.Path kwinrc) {
+        try {
+            String section = "";
+            for (String line : java.nio.file.Files.readAllLines(kwinrc)) {
+                String t = line.strip();
+                if (t.startsWith("[")) section = t;
+                else if (section.equals("[Xwayland]") && t.startsWith("Scale=")) return Double.parseDouble(t.substring(6).strip());
+            }
+        } catch (Exception ignored) { }
+        return 0;
+    }
+
+    /**
+     * A sensible scale for this display, used when none was chosen: the
+     * desktop's own scale when it has one, else a guess from the screen.
      *
      * <p>Defaulting to 1.0 made the interface unusably small on a high-density
      * screen, which is the common case now. Java cannot be relied on to tell us
@@ -58,6 +102,8 @@ public final class UiScale {
             // When the platform already scales for us, do not scale twice.
             double already = gc.getDefaultTransform().getScaleX();
             if (already >= 1.5) return 1.0;
+            double d = desktop();
+            if (d > 0) return clamp(d);
 
             java.awt.Rectangle b = gc.getBounds();
             int w = b.width, h = b.height;
@@ -67,6 +113,21 @@ public final class UiScale {
         } catch (Exception e) {
             return 1.0;   // headless or an unusual display: do not guess
         }
+    }
+
+    /** The scale this JVM runs at, or 0 when none was applied. */
+    public static double appliedScale() {
+        for (String k : new String[] { "dinerisuite.scaled", "sun.java2d.uiScale" }) {
+            String v = System.getProperty(k);
+            if (v != null) try { return Double.parseDouble(v.trim()); } catch (NumberFormatException ignored) { }
+        }
+        return 0;
+    }
+
+    /** Forget a scale chosen in the app and start again at the desktop's. */
+    public static void followDesktop(String[] args) {
+        clearSaved();
+        if (relaunchWith(desired(), args)) System.exit(0);
     }
 
     /** Whether the JVM is already running with the scale applied. */
@@ -131,21 +192,44 @@ public final class UiScale {
             }
             // The packaged Windows launcher is handed the project it was opened with again.
             if (dinerisuite.core.Os.WINDOWS && info.arguments().isEmpty() && !bareJava && args != null) java.util.Collections.addAll(cmd, args);
-            ProcessBuilder pb = new ProcessBuilder(cmd).inheritIO();
+            // The scale, and where it came from (so the next start knows whether a
+            // scale chosen in the app should replace the desktop's).
             // On a Mac the scale is applied to the font size instead (Theme.baseFontSize).
-            String opts = (Math.abs(s - 1.0) > 0.001 && !dinerisuite.core.Os.MAC ? "-Dsun.java2d.uiScale=" + s + " " : "")
-                    + "-Ddinerisuite.scaled=" + s;
+            String source = System.getProperty("dinerisuite.scale") != null ? "flag" : hasSaved() ? "saved" : "desktop";
+            List<String> scaleOpts = new ArrayList<>();
+            if (Math.abs(s - 1.0) > 0.001 && !dinerisuite.core.Os.MAC) scaleOpts.add("-Dsun.java2d.uiScale=" + s);
+            scaleOpts.add("-Ddinerisuite.scaled=" + s);
+            scaleOpts.add("-D" + SOURCE + "=" + source);
+            // The command being reused may already carry a scale (run.sh passes the
+            // desktop's): a -D on the command line beats JAVA_TOOL_OPTIONS, so the old
+            // one would win and the new scale never apply. Take them out, and put the
+            // new ones in their place when the command is java itself.
+            cmd.removeIf(UiScale::isScaleOption);
+            String exe = new java.io.File(cmd.get(0)).getName().toLowerCase(java.util.Locale.ROOT);
+            boolean java = exe.equals("java") || exe.equals("java.exe") || exe.equals("javaw.exe");
+            if (java) cmd.addAll(1, scaleOpts);
+            ProcessBuilder pb = new ProcessBuilder(cmd).inheritIO();
+            String prior = pb.environment().get("JAVA_TOOL_OPTIONS");
+            List<String> tool = new ArrayList<>();
+            if (prior != null) for (String o : prior.trim().split("\\s+")) if (!o.isEmpty() && !isScaleOption(o)) tool.add(o);
+            // A packaged launcher (AppImage, jpackage) takes no -D of its own: there the scale goes through JAVA_TOOL_OPTIONS.
+            if (!java) tool.addAll(scaleOpts);
             // The memory limit too, for a launcher that cannot read it itself (the macOS app).
             int mb = dinerisuite.core.Launch.memoryFileMb();
-            if (mb > 0) opts += " -Xmx" + mb + "m";
-            String prior = pb.environment().get("JAVA_TOOL_OPTIONS");
-            pb.environment().put("JAVA_TOOL_OPTIONS",
-                    (prior == null || prior.isBlank() ? "" : prior + " ") + opts);
+            if (mb > 0) tool.add("-Xmx" + mb + "m");
+            if (tool.isEmpty()) pb.environment().remove("JAVA_TOOL_OPTIONS");
+            else pb.environment().put("JAVA_TOOL_OPTIONS", String.join(" ", tool));
             pb.start();
             return true;
         } catch (Exception e) {
             return false;
         }
+    }
+
+    /** Whether a JVM option sets the scale (or the old JavaFX scale workaround). */
+    static boolean isScaleOption(String o) {
+        return o.startsWith("-Dsun.java2d.uiScale=") || o.startsWith("-Ddinerisuite.scaled=")
+                || o.startsWith("-D" + SOURCE + "=") || o.startsWith("-Dprism.allowhidpi=");
     }
 
     /** Save a new scale and relaunch to apply it. */

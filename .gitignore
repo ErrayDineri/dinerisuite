@@ -34,3 +34,23 @@
 
 # Portable JDK (large; fetched on demand by fetch-jdk.sh)
 /jdk/
+
+
+# ---- CTF workspace (ctf/) ----
+# Personal: challenge files, flags, write-ups and solve scripts. Only the
+# empty category folders are kept, so the layout exists on a fresh clone.
+/ctf/challenges/**
+!/ctf/challenges/*/
+!/ctf/challenges/*/.gitkeep
+# Generated Python environments; their recipes (pyproject.toml, uv.lock,
+# .python-version) are tracked and rebuild them exactly.
+/ctf/envs/*/.venv/
+# Third-party tools are cloned from the source their catalogue entry names
+# (ctf/tools/catalog/*.toml), never committed.
+/ctf/tools/third-party/
+# Wordlists are large and fetched by ctf/tools/fetch-wordlists.sh.
+/ctf/wordlists/*
+!/ctf/wordlists/README.md
+# Anything a tool writes while it runs.
+/ctf/tools/**/__pycache__/
+/ctf/output/

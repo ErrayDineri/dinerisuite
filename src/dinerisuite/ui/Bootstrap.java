@@ -33,6 +33,9 @@ public final class Bootstrap {
         frame.register(new dinerisuite.extensions.ExtensionsTool(extensions));
         frame.register(new dinerisuite.discover.DiscoverTool());
 
+        // The CTF workspace (ctf/): its tools in Utilities and in their own categories, and its Python environments.
+        for (dinerisuite.core.ToolModule m : new dinerisuite.ctf.CtfWorkspace(ctx.settings()).modules()) frame.register(m);
+
         registerEngagementActions(ctx);
         return extensions;
     }

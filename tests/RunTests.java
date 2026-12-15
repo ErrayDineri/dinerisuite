@@ -80,6 +80,9 @@ public final class RunTests {
         new dinerisuite.clickjack.ClickjackPocTest().run();
         new dinerisuite.engagement.SiteMapCompareTest().run();
         new dinerisuite.ui.TabbedPaneListenerTest().run();
+        new dinerisuite.ui.CategoryDeckTest().run();
+        new dinerisuite.ui.UiScaleTest().run();
+        new dinerisuite.ctf.CtfWorkspaceTest().run();
         new dinerisuite.ui.IssueBadgeTest().run();
         new dinerisuite.ui.FieldUniformityTest().run();
         new dinerisuite.ui.SettingsPagesTest().run();

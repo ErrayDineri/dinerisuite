@@ -59,14 +59,6 @@ JDK_SHA256_WINDOWS=636bdc13dc649ddc7d5921c5c7d23cca6e44fd19d662b45cc9c02135a6c96
 # The same release for Apple Silicon macOS (aarch64), used to build the .app.
 JDK_SHA256_MAC_ARM=36dc14d797aaff6d89aab302cd053fdba6207dfdcf772052fa7b023a94b0e857
 
-# appimagetool packs the release AppImage. Pinned by version and hash because
-# the packaging script executes it.
-APPIMAGETOOL_VERSION=1.9.1
-APPIMAGETOOL_SHA256=ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
-# The runtime at the head of the AppImage (AppImage/type2-runtime, published
-# only as a rolling "continuous" build, so it is pinned by hash alone). Fetch a
-# newer one and update this hash to take an upstream change.
-APPIMAGE_RUNTIME_SHA256=617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46
 ZAP_ADDON_REPLACER=22
 ZAP_ADDON_REPLACER_SHA256=e2cc4478f69fb0ea3fd65f21449e09664ae128df7b3903f1a1aa3ec026ed5b51
 ZAP_ADDON_SCRIPTS=45.20.0
@@ -78,3 +70,16 @@ ZAP_ADDON_AUTHHELPER_SHA256=40a52308a5d40074222f1d669712c7f59e0d9a35a948b5bb7f8e
 # DineriSuite's own engine add-on (engine-addon/), built by tools/build-gate.sh.
 # Raise this whenever its source changes, so unpacked engines are replaced.
 DINERISUITE_GATE_VERSION=5
+
+# commonmark-java (BSD-2) and its autolink dependency (MIT): reads the CTF
+# workspace's Markdown guides. Vendored in lib/ like BouncyCastle.
+COMMONMARK_VERSION=0.33.0
+AUTOLINK_VERSION=0.12.0
+
+# Flying Saucer (LGPL 2.1 or later) draws the guides: HTML and CSS 2.1, painted
+# with Swing itself. jsoup (MIT) makes commonmark's HTML a well-formed document
+# for it. Both vendored in lib/.
+FLYING_SAUCER_VERSION=10.8.0
+JSOUP_VERSION=1.24.1
+# Flying Saucer logs through slf4j (MIT); slf4j-nop is its silent backend.
+SLF4J_VERSION=2.0.20

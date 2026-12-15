@@ -42,8 +42,8 @@ import javax.swing.SwingUtilities;
  * <p>An extension's code runs only on a thread of its own, which it is given
  * when it loads and which is shut down when it is removed. Loading finds the
  * entry point by reading the class files, never by loading them; calls
- * {@code name}, {@code init}, {@code sink}, {@code tabs}, {@code menus} and
- * {@code alwaysTabbed} in turn, each within a time limit; restores any state a
+ * {@code name}, {@code init}, {@code sink}, {@code tabs}, {@code menus},
+ * {@code alwaysTabbed} and {@code categories} in turn, each within a time limit; restores any state a
  * project has waiting for it; and only then puts it on screen on the event
  * thread. A load that fails at any step takes the extension down again and
  * leaves its row to say what happened.
@@ -308,6 +308,10 @@ public final class ExtensionLoader {
         if (!menus.ok()) { giveUp(x, menus, "menus()"); return; }
         ExtensionThread.Attempt<Boolean> tabbed = thread.call("alwaysTabbed()", target::alwaysTabbed, timeouts.load().toMillis());
         if (!tabbed.ok()) { giveUp(x, tabbed, "alwaysTabbed()"); return; }
+        // Copied on its thread, so a list the extension changes later cannot move its tab.
+        ExtensionThread.Attempt<java.util.List<dinerisuite.core.Category>> categories = thread.call("categories()",
+                () -> dinerisuite.core.Category.clean(target.categories()), timeouts.load().toMillis());
+        if (!categories.ok()) { giveUp(x, categories, "categories()"); return; }
 
         // A state the project saved for it before it was loaded.
         java.io.Serializable held = ctx.takeHeldToolState(x.name);
@@ -320,7 +324,7 @@ public final class ExtensionLoader {
         if (UNLOADING.equals(x.status)) { disable(x, "it was taken down while it was loading"); return; }
 
         GuardedModule module = new GuardedModule(this, ctx, x, target, built.value(), menus.value(),
-                tabbed.value() != null && tabbed.value());
+                tabbed.value() != null && tabbed.value(), categories.value());
         x.module = module;
         x.impact = measureImpact(x.file);
         x.say("Loaded " + x.entryClass + " as " + x.name + " (" + thread.threadName() + ").");

@@ -111,6 +111,9 @@ public final class SettingsDialog {
         out.add(new Page("Suite", "Shutdown behavior", () -> SuitePages.shutdown(ctx)));
         // Extensions
         out.add(new Page("Extensions", "Core extension settings", registered("Extensions")));
+        // CTF: the workspace registers these when it starts
+        out.add(new Page("CTF", "Workspace", registered("CTF workspace")));
+        out.add(new Page("CTF", "Tool defaults", registered("CTF tool defaults")));
         return out;
     }
 

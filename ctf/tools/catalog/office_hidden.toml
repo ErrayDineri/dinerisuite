@@ -1,0 +1,17 @@
+name = "Office document inspector"
+category = ["forensics", "osint"]
+group = "Forensics"
+description = "Finds what a pptx, docx or xlsx hides: text under shapes or in the background colour, hidden runs, sheets and rows, notes, comments, the revision log, leftover parts, macros and links, metadata."
+path = "office_hidden.py"
+env = "main"
+
+[[input]]
+name = "file"
+label = "Office document"
+type = "file"
+
+[[input]]
+name = "out"
+label = "Also save every part's text into"
+flag = "--out"
+optional = true

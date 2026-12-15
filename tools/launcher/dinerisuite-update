@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Build DineriSuite from the source in ~/projects/dinerisuite, test it, and install it
+# as the app the `dinerisuite` command and the menu entry start.
+#   dinerisuite-update        test, build and install the source as it is now
+#   dinerisuite-update --pull first bring the source's current branch up to date with its remote (fast-forward only)
+# Nothing is installed if the build or a test fails.
+# Installed as ~/.local/bin/dinerisuite-update, a link to this file in the DineriSuite source.
+set -euo pipefail
+SRC="${DINERISUITE_SRC:-$HOME/projects/dinerisuite}"
+APP="${DINERISUITE_HOME:-$HOME/.local/share/dinerisuite}"
+cd "$SRC"
+for d in jdk engine browser; do [ -e "$d" ] || ln -s "$APP/$d" "$d"; done
+
+if [ "${1:-}" = "--pull" ]; then
+    echo "== Updating the source"
+    git pull --ff-only
+fi
+
+echo "== Testing (on a hidden display, a few minutes)"
+WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
+mkdir -p "$WORK/home/.config" "$WORK/run"; chmod 700 "$WORK/run"
+cat > "$WORK/tests.sh" <<INNER
+#!/bin/bash
+timeout 900 "$SRC/test.sh" > "$WORK/tests.log" 2>&1
+echo "test exit=\$?" >> "$WORK/tests.log"
+INNER
+chmod +x "$WORK/tests.sh"
+if command -v xvfb-run >/dev/null 2>&1; then
+    HOME="$WORK/home" xvfb-run -a "$WORK/tests.sh"
+else
+    env -u DISPLAY -u WAYLAND_DISPLAY HOME="$WORK/home" XDG_CONFIG_HOME="$WORK/home/.config" XDG_RUNTIME_DIR="$WORK/run" \
+        dbus-run-session -- kwin_wayland --virtual --width 1600 --height 1000 --xwayland --no-lockscreen \
+        --socket "dinerisuite-tests-$$" --exit-with-session "$WORK/tests.sh" > "$WORK/display.log" 2>&1 || true
+fi
+grep -E 'suites,' "$WORK/tests.log" || true
+if ! grep -q '^test exit=0$' "$WORK/tests.log"; then
+    cp "$WORK/tests.log" "$SRC/last-test-failure.log" 2>/dev/null || true
+    echo "Tests failed: nothing was installed. Details: $SRC/last-test-failure.log" >&2
+    grep -nE '^\s*FAIL' -A6 "$WORK/tests.log" | head -40 >&2 || true
+    exit 1
+fi
+rm -f "$SRC/last-test-failure.log"
+
+echo "== Building"
+./build.sh > "$WORK/build.log" 2>&1 || { cat "$WORK/build.log" >&2; echo "Build failed: nothing was installed." >&2; exit 1; }
+rm -rf build-tests
+
+echo "== Installing to $APP"
+mkdir -p "$APP/dist"
+# Put in place by renaming, so a running DineriSuite keeps the copy it opened.
+cp dist/dinerisuite.jar "$APP/dist/dinerisuite.jar.new" && mv -f "$APP/dist/dinerisuite.jar.new" "$APP/dist/dinerisuite.jar"
+cp run.sh "$APP/run.sh.new" && mv -f "$APP/run.sh.new" "$APP/run.sh"
+chmod +x "$APP/run.sh"
+rm -rf "$APP/icon" && cp -a icon "$APP/icon"
+echo "$(git describe --always --dirty) on $(git branch --show-current), installed $(date '+%Y-%m-%d %H:%M')" > "$APP/VERSION"
+
+# Menu entry and icons, starting the app through the launcher.
+ICONS="$HOME/.local/share/icons/hicolor"; MENU="$HOME/.local/share/applications"
+mkdir -p "$ICONS/scalable/apps" "$MENU"
+cp icon/dinerisuite.svg "$ICONS/scalable/apps/dinerisuite.svg"
+jdk/bin/java -cp dist/dinerisuite.jar dinerisuite.ui.AppIcon "$WORK" > /dev/null
+for size in 16 24 32 48 64 128 256; do
+    mkdir -p "$ICONS/${size}x${size}/apps"; cp "$WORK/dinerisuite_${size}.png" "$ICONS/${size}x${size}/apps/dinerisuite.png"
+done
+{ grep -v '^Exec=' icon/dinerisuite.desktop; echo "Exec=$HOME/.local/bin/dinerisuite"; echo "StartupWMClass=dinerisuite-ui-Main"; } > "$MENU/dinerisuite.desktop"
+command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -f -t "$ICONS" > /dev/null 2>&1 || true
+command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$MENU" > /dev/null 2>&1 || true
+
+echo "Installed: $(cat "$APP/VERSION")"
+pgrep -f "$APP/dist/dinerisuite.jar" > /dev/null && echo "DineriSuite is running: restart it to use the new version." || true

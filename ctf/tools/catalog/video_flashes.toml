@@ -1,0 +1,34 @@
+name = "Video flashed frames"
+category = ["forensics", "stego"]
+group = "Forensics"
+description = "Finds the frames of a video shown for an instant (a sudden change and back), extracts them, reads QR codes in them, and makes a contact sheet."
+path = "video_flashes.py"
+env = "main"
+hint = "sudo apt install ffmpeg zbar-tools"
+
+[[input]]
+name = "video"
+label = "Video"
+type = "file"
+
+[[input]]
+name = "threshold"
+label = "Scene change that counts (0-1)"
+type = "number"
+flag = "--threshold"
+default = "0.08"
+optional = true
+
+[[input]]
+name = "every"
+label = "Also scan a frame every N seconds"
+type = "number"
+flag = "--every"
+optional = true
+
+[[input]]
+name = "out"
+label = "Frames into"
+flag = "--out"
+default = "output/flashes"
+optional = true

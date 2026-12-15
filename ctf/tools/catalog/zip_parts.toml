@@ -1,0 +1,31 @@
+name = "ZIP password from parts"
+category = ["crypto", "forensics", "misc"]
+group = "Passwords"
+description = "Opens an encrypted ZIP whose password is made of parts: tries them joined in every order, as given and in lowercase. A part may be the sentence you found it in (\"the password is X\")."
+path = "zip_parts.py"
+env = "main"
+
+[[input]]
+name = "zip"
+label = "ZIP (or a file ending with one)"
+type = "file"
+
+[[input]]
+name = "part"
+label = "Parts or sentences, comma-separated"
+flag = "--part"
+
+[[input]]
+name = "max"
+label = "Most parts joined at once"
+type = "number"
+flag = "--max"
+default = "4"
+optional = true
+
+[[input]]
+name = "out"
+label = "Extract into"
+flag = "--out"
+default = "output/zip"
+optional = true

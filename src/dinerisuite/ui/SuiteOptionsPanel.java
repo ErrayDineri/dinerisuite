@@ -30,23 +30,26 @@ public class SuiteOptionsPanel extends JPanel {
         page.section("HTTP", unpack, allowRemote);
 
         // Display scale control.
-        String[] scales = {"100%", "125%", "150%", "200%"};
+        String follow = "Follow the desktop (" + Math.round(UiScale.detect() * 100) + "%)";
+        String[] scales = {follow, "100%", "125%", "150%", "175%", "200%"};
         JComboBox<String> scaleCombo = Ui.combo(scales);
         int cur = (int) Math.round(UiScale.desired() * 100);
-        scaleCombo.setSelectedItem(cur + "%");
+        scaleCombo.setSelectedItem(UiScale.hasSaved() ? cur + "%" : follow);
         scaleCombo.addActionListener(e -> {
-            String v = String.valueOf(scaleCombo.getSelectedItem()).replace("%", "");
+            String v = String.valueOf(scaleCombo.getSelectedItem());
             try {
                 StateIO.saveBeforeRestart(ctx);
-                UiScale.changeTo(Double.parseDouble(v) / 100.0, Main.launchArgs);
+                if (v.equals(follow)) UiScale.followDesktop(Main.launchArgs);
+                else UiScale.changeTo(Double.parseDouble(v.replace("%", "")) / 100.0, Main.launchArgs);
             }
             catch (Exception ex) { Debug.log("scale change: " + ex); }
         });
         JTextArea scaleNote = Ui.note(
             "Scales the whole interface using real HiDPI rendering, so fonts, columns and "
-            + "borders all grow together and stay crisp. Changing it restarts the app. Use "
-            + "this if the app looks tiny on a high-density screen, or too large for a small "
-            + "one. You can also launch with -Ddinerisuite.scale=2 (or 1.5, etc.).");
+            + "borders all grow together and stay crisp. By default it follows the desktop's "
+            + "display scale, so the suite is the same size as your other apps; pick a size "
+            + "to override it. Changing it restarts the app. You can also launch with "
+            + "-Ddinerisuite.scale=2 (or 1.5, etc.).");
         scaleNote.setPreferredSize(new java.awt.Dimension(600, 60));
 
         // Theme control: like scale, a change relaunches so the whole interface
