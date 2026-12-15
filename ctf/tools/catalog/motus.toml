@@ -1,0 +1,24 @@
+name = "Motus / Wordle solver"
+category = ["misc"]
+group = "Puzzles"
+description = "Solves a Motus, Wordle or Lingo grid from its guesses against a word list. Marks: R right place, Y elsewhere, . absent (or 2/1/0)."
+path = "motus.py"
+env = "main"
+
+[[input]]
+name = "rows"
+label = "Guesses, GUESS:MARKS separated by spaces"
+
+[[input]]
+name = "known"
+label = "Letters already placed (e.g. s...e)"
+flag = "--known"
+optional = true
+
+[[input]]
+name = "lang"
+label = "Word list"
+type = "choice"
+choices = ["en", "fr"]
+flag = "--lang"
+default = "en"

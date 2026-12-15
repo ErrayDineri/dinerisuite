@@ -1,0 +1,22 @@
+# The main CTF Python environment: every solver and tool runs here unless its
+# catalogue entry names an environment of its own. Its .venv is generated:
+#   uv sync --project ctf/envs/main        (or Environments > Sync in DineriSuite)
+# Add a library with:  uv add --project ctf/envs/main <package>
+[project]
+name = "ctf-main"
+version = "0"
+description = "General CTF environment"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pwntools>=4.15",       # remote(), packing, ELF, ROP, includes ROPgadget
+    "pycryptodome>=3.23",
+    "cryptography",
+    "requests",
+    "gmpy2",
+    "sympy",
+    "z3-solver",
+    "tqdm",
+]
+
+[tool.uv]
+package = false

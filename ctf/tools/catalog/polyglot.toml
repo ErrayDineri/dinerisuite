@@ -1,0 +1,38 @@
+name = "Polyglot dissector"
+category = ["forensics", "stego"]
+group = "Forensics"
+description = "Takes a polyglot file apart: maps every layer by offset (ICO, PNG, JPEG, PDF, MP4, HTML, ZIP...), carves each one out, then looks where challenges hide things: odd-size PDF text, flashed video frames, QR codes, and the ZIP's password from the parts found."
+path = "polyglot.py"
+env = "main"
+
+[[input]]
+name = "file"
+label = "Polyglot file"
+type = "file"
+
+[[input]]
+name = "part"
+label = "Password parts you found (comma-separated)"
+flag = "--part"
+optional = true
+
+[[input]]
+name = "ocr"
+label = "Also read text in pictures (tesseract)"
+type = "switch"
+flag = "--ocr"
+
+[[input]]
+name = "flash"
+label = "Scene change that counts as a flash (0-1)"
+type = "number"
+flag = "--flash"
+default = "0.08"
+optional = true
+
+[[input]]
+name = "qrevery"
+label = "Also scan a frame every N seconds for codes"
+type = "number"
+flag = "--qr-every"
+optional = true

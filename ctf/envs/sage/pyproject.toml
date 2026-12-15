@@ -1,0 +1,84 @@
+# Sage on top of the main environment: for tools that need Sage (BitRSA,
+# your own Sage solvers). passagemath is the
+# Sage library published as ordinary wheels, imported as `sage.all`.
+#
+# It extends main: its dependencies are main's plus [tool.dineri] extra,
+# resolved together by uv into one consistent environment. DineriSuite
+# rewrites the list below when main changes; edit `extra`, not the list.
+[project]
+name = "ctf-sage"
+version = "0"
+description = "Sage (passagemath) plus everything in main"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pwntools>=4.15",
+    "pycryptodome>=3.23",
+    "cryptography",
+    "requests",
+    "gmpy2",
+    "sympy",
+    "z3-solver",
+    "tqdm",
+    "passagemath-standard",
+]
+
+[tool.dineri]
+extends = "main"
+extra = ["passagemath-standard"]
+
+[tool.uv]
+package = false
+# Sage's packages come as wheels only: building one from source takes hours
+# and a C toolchain. Other packages may build (factordb-pycli is source only).
+no-build-package = [
+    "passagemath-brial",
+    "passagemath-categories",
+    "passagemath-cddlib",
+    "passagemath-cliquer",
+    "passagemath-combinat",
+    "passagemath-ecl",
+    "passagemath-eclib",
+    "passagemath-environment",
+    "passagemath-flint",
+    "passagemath-gap",
+    "passagemath-gap-pkg-ctbllib-data",
+    "passagemath-gap-pkg-factint-data",
+    "passagemath-gap-pkg-irredsol-data",
+    "passagemath-gap-pkg-primgrp-data",
+    "passagemath-gap-pkg-smallgrp-data",
+    "passagemath-gap-pkg-tomlib-data",
+    "passagemath-gap-pkg-transgrp-data",
+    "passagemath-glpk",
+    "passagemath-graphs",
+    "passagemath-groups",
+    "passagemath-gsl",
+    "passagemath-highs",
+    "passagemath-homfly",
+    "passagemath-iml",
+    "passagemath-lcalc",
+    "passagemath-libbraiding",
+    "passagemath-libecm",
+    "passagemath-linbox",
+    "passagemath-m4ri-m4rie",
+    "passagemath-maxima",
+    "passagemath-modules",
+    "passagemath-nauty",
+    "passagemath-ntl",
+    "passagemath-objects",
+    "passagemath-palp",
+    "passagemath-pari",
+    "passagemath-pari-galdata",
+    "passagemath-pari-seadata-small",
+    "passagemath-planarity",
+    "passagemath-plot",
+    "passagemath-polyhedra",
+    "passagemath-ppl",
+    "passagemath-primesieve-primecount",
+    "passagemath-repl",
+    "passagemath-schemes",
+    "passagemath-singular",
+    "passagemath-standard",
+    "passagemath-standard-no-symbolics",
+    "passagemath-symbolics",
+    "passagemath-tachyon",
+]

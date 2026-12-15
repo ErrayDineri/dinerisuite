@@ -1,0 +1,12 @@
+name = "QR / barcode scan"
+category = ["stego", "forensics", "misc"]
+group = "Forensics"
+description = "Reads the QR codes and barcodes in pictures (or every picture in a folder), accented text kept intact."
+path = "qr_scan.py"
+env = "main"
+hint = "sudo apt install zbar-tools"
+
+[[input]]
+name = "images"
+label = "Pictures (a folder works too, under More arguments)"
+type = "files"
