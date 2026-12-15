@@ -89,6 +89,11 @@ public class Main {
                 }
                 Debug.log("relaunch did not happen; continuing in this process");
             }
+        } else if ("desktop".equals(System.getProperty(UiScale.SOURCE)) && UiScale.hasSaved()
+                && Math.abs(UiScale.desired() - UiScale.appliedScale()) > 0.001 && !dinerisuite.core.Os.MAC) {
+            // run.sh started at the desktop's scale, but a scale was chosen in the app: that one wins.
+            Debug.log("a scale was chosen in the app (" + UiScale.desired() + "); relaunching from the desktop's " + UiScale.appliedScale());
+            if (UiScale.relaunchWith(UiScale.desired(), args)) return;
         } else {
             Debug.log("scale already applied; no relaunch needed");
         }

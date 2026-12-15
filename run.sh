@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Launch DineriSuite.
 #
-# Interface scale is worked out automatically from your screen, so this normally
-# needs no configuration: a 4K display gets 200%, a 2.5K display 150%, anything
-# smaller 100%. Whatever you pick from the app's view menu is remembered and
-# overrides the detected value from then on.
+# Interface scale follows the desktop, so the suite is the same size as your
+# other apps: on KDE Plasma, the scale KWin gives X11 applications (System
+# Settings > Display), read here so the app starts at it straight away. Without
+# one, the app works it out from the screen. A size chosen in the app's View
+# menu is remembered and overrides the desktop's from then on (View > Text
+# size > Follow the desktop goes back).
 #
 # To force a scale for one launch:
 #   ./run.sh 2                  (pass the scale as the first argument)
@@ -41,12 +43,20 @@ fi
 # First numeric argument, or the env var, overrides the default above.
 if [[ "${1:-}" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then SCALE="$1"; shift; fi
 SCALE="${DINERISUITE_SCALE:-$SCALE}"
+SCALE_SOURCE=explicit
+# Else the desktop's: KWin's scale for X11 apps (Java runs under XWayland), the
+# exact value from System Settings (1.45, not a rounded DPI).
+if [[ -z "$SCALE" && "$(uname -s)" == Linux ]]; then
+    KS="$(awk -F= '/^\[/{s=$0; next} s=="[Xwayland]" && $1=="Scale"{print $2; exit}' "${XDG_CONFIG_HOME:-$HOME/.config}/kwinrc" 2>/dev/null)"
+    if [[ "$KS" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then SCALE="$KS"; SCALE_SOURCE=desktop; fi
+fi
 
 ARGS=()
 if [[ -n "$SCALE" ]]; then
     # Setting the real HiDPI property here means the first JVM already has the
     # right scale, so the app does not have to relaunch itself to apply it.
-    ARGS+=("-Dsun.java2d.uiScale=$SCALE" "-Ddinerisuite.scaled=$SCALE")
+    # Where it came from: a scale chosen in the app replaces the desktop's, never an explicit one.
+    ARGS+=("-Dsun.java2d.uiScale=$SCALE" "-Ddinerisuite.scaled=$SCALE" "-Ddinerisuite.scaleSource=$SCALE_SOURCE")
 fi
 
 # Size the max heap as a share of the machine's RAM rather than a fixed cap, so

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# DineriSuite launcher: starts the installed app in the background and returns.
+#   dinerisuite            launch (the terminal stays free; closing it does not close the app)
+#   dinerisuite -f         run attached to this terminal, output shown (for troubleshooting)
+#   dinerisuite 2          launch at a scale of 2 this time
+#   dinerisuite --version  show the installed build
+# The scale follows the desktop's (run.sh reads it); View > Text size in the app overrides it.
+# Output of the last launch: ~/.dinerisuite/logs/launch.log
+# Installed as ~/.local/bin/dinerisuite, a link to this file in the DineriSuite source.
+set -u
+APP="${DINERISUITE_HOME:-$HOME/.local/share/dinerisuite}"
+if [ ! -x "$APP/run.sh" ]; then echo "DineriSuite is not installed in $APP. Run dinerisuite-update." >&2; exit 1; fi
+case "${1:-}" in
+    --version|-v) cat "$APP/VERSION" 2>/dev/null || echo "unknown"; exit 0 ;;
+    --help|-h) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+esac
+# The app finds its scan engine from the folder it starts in.
+cd "$APP" || exit 1
+if [ "${1:-}" = "-f" ] || [ "${1:-}" = "--foreground" ]; then shift; exec ./run.sh "$@"; fi
+mkdir -p "$HOME/.dinerisuite/logs"
+setsid -f ./run.sh "$@" > "$HOME/.dinerisuite/logs/launch.log" 2>&1 < /dev/null
