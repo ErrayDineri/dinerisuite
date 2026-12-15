@@ -70,3 +70,16 @@ ZAP_ADDON_AUTHHELPER_SHA256=40a52308a5d40074222f1d669712c7f59e0d9a35a948b5bb7f8e
 # DineriSuite's own engine add-on (engine-addon/), built by tools/build-gate.sh.
 # Raise this whenever its source changes, so unpacked engines are replaced.
 DINERISUITE_GATE_VERSION=5
+
+# commonmark-java (BSD-2) and its autolink dependency (MIT): reads the CTF
+# workspace's Markdown guides. Vendored in lib/ like BouncyCastle.
+COMMONMARK_VERSION=0.33.0
+AUTOLINK_VERSION=0.12.0
+
+# Flying Saucer (LGPL 2.1 or later) draws the guides: HTML and CSS 2.1, painted
+# with Swing itself. jsoup (MIT) makes commonmark's HTML a well-formed document
+# for it. Both vendored in lib/.
+FLYING_SAUCER_VERSION=10.8.0
+JSOUP_VERSION=1.24.1
+# Flying Saucer logs through slf4j (MIT); slf4j-nop is its silent backend.
+SLF4J_VERSION=2.0.20
