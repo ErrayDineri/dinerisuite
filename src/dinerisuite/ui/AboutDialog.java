@@ -42,7 +42,7 @@ public final class AboutDialog {
         StringBuilder sb = new StringBuilder();
         sb.append("<html><body style='font-family:Dialog;font-size:12pt;width:380px'>");
         sb.append("<div style='font-size:16pt;font-weight:bold'>DineriSuite</div>");
-        sb.append("<p>An open-source web security testing suite built around an intercepting proxy.</p>");
+        sb.append("<p>An open-source CTF toolkit, sorted by category. Its Web tools are built around an intercepting proxy.</p>");
         sb.append("<table cellpadding='1' cellspacing='0'>");
         row(sb, "Build", Main.VERSION);
         row(sb, "Scan engine", engineVersion());

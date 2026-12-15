@@ -39,6 +39,15 @@ public interface ToolModule {
     default boolean alwaysTabbed() { return false; }
 
     /**
+     * The categories whose tab strip shows this tool, the first being its
+     * home: the one a "go to" takes you to from elsewhere. A tool in several
+     * categories is still one tool, with one set of tabs; its tab in each
+     * category shows that same view. Web unless a tool says otherwise, which
+     * is where every tool that predates categories belongs.
+     */
+    default java.util.List<Category> categories() { return java.util.List.of(Category.WEB); }
+
+    /**
      * Where messages sent to this tool from a "send to" menu go, or null for
      * none. It is read when the tool is loaded at run time, from a jar, and
      * the loader registers it under {@link #name()} and takes it down when
